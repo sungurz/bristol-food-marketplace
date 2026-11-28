@@ -3,7 +3,7 @@
   <bpmn:collaboration id="Collaboration_0jsiy1x">
     <bpmn:participant id="Participant_1qiuis3" name="Customer" processRef="Process_1hsv8ih"/>
     <bpmn:participant id="Participant_0ruahi7" name="BRFN Marketplace" processRef="Process_1esmub3"/>
-    <bpmn:participant id="Participant_CardValidationService" name="Sandbox card validation service" processRef="Process_CardValidationService"/>
+    <bpmn:participant id="Participant_CardValidationService" name="Sandbox card validation service"/>
     <bpmn:participant id="Participant_0h2ac3i" name="Sandbox payment provider" processRef="Process_1rdoe07"/>
     <bpmn:participant id="Participant_0kmoct5" name="Producer - ine instance per producer order" processRef="Process_1a43q1b"/>
     <bpmn:messageFlow id="Flow_04eh9ip" name="Payment details" sourceRef="Activity_0udtwg0" targetRef="Event_0p47b4f"/>
@@ -16,9 +16,9 @@
     <bpmn:messageFlow id="Flow_1pi18e6" name="Query same attempt" sourceRef="Activity_157huwf" targetRef="Event_14kgbb2"/>
     <bpmn:messageFlow id="Flow_1mea8yd" name="Original attempt status" sourceRef="Activity_1on3bk2" targetRef="Activity_0t09w7n"/>
     <bpmn:messageFlow id="Flow_0gy7zj7" name="One message per producer order" sourceRef="Activity_0voyo3c" targetRef="Event_0l3gntv"/>
-    <bpmn:messageFlow id="MessageFlow_RequestCardCheck" name="Card validation request" sourceRef="Activity_RequestCardValidation" targetRef="Event_CardCheckRequested" messageRef="Message_CardValidationRequest"/>
-    <bpmn:messageFlow id="MessageFlow_ReturnCardCheck" name="Card validation result" sourceRef="Activity_ReturnCardCheckResult" targetRef="Activity_ReceiveCardValidation" messageRef="Message_CardValidationResult"/>
-    <bpmn:messageFlow id="MessageFlow_CardCheckFailed" name="Card check failed" sourceRef="Activity_NotifyCardCheckFailed" targetRef="Event_CardCheckFailedReceived" messageRef="Message_CardCheckFailed"/>
+    <bpmn:messageFlow id="MessageFlow_RequestCardCheck" name="Card validation request" sourceRef="Activity_RequestCardValidation" targetRef="Participant_CardValidationService" messageRef="Message_CardValidationRequest"/>
+    <bpmn:messageFlow id="MessageFlow_ReturnCardCheck" name="Card validation result" sourceRef="Participant_CardValidationService" targetRef="Activity_ReceiveCardValidation" messageRef="Message_CardValidationResult"/>
+    <bpmn:messageFlow id="MessageFlow_CardCheckFailed" name="Card check failed" sourceRef="Activity_NotifyCardCheckFailed" targetRef="Event_CardCheckFailedReceived"/>
   </bpmn:collaboration>
   <bpmn:process id="Process_1hsv8ih" isExecutable="true">
     <bpmn:startEvent id="Event_121p2dv" name="Checkout Completed">
@@ -345,34 +345,6 @@
     <bpmn:sequenceFlow id="Flow_CardInvalid" sourceRef="Gateway_TestCardValid" targetRef="Activity_NotifyCardCheckFailed" name="Invalid or missing"/>
     <bpmn:sequenceFlow id="Flow_FailureNotifiedToMerge" sourceRef="Activity_NotifyCardCheckFailed" targetRef="Gateway_ResumeWaitingForCustomer"/>
     <bpmn:sequenceFlow id="Flow_MergeToWaitForCustomer" sourceRef="Gateway_ResumeWaitingForCustomer" targetRef="Gateway_0mi78ir" name="Wait for new details or cancellation"/>
-  </bpmn:process>
-  <bpmn:process id="Process_CardValidationService" name="Sandbox card validation" isExecutable="true">
-    <bpmn:startEvent id="Event_CardCheckRequested" name="Card check requested">
-      <bpmn:outgoing>Flow_CheckRequestedToVerify</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_CardCheckRequest" messageRef="Message_CardValidationRequest"/>
-    </bpmn:startEvent>
-    <bpmn:serviceTask id="Activity_VerifySandboxCard" name="Verify sandbox test card">
-      <bpmn:documentation>Check testCardToken against the configured sandbox test tokens. Set the Boolean cardValid. Return false for an invalid or missing token and use simulated card data only.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="validate-sandbox-test-card"/>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_CheckRequestedToVerify</bpmn:incoming>
-      <bpmn:outgoing>Flow_VerifyToReturnCheck</bpmn:outgoing>
-    </bpmn:serviceTask>
-    <bpmn:sendTask id="Activity_ReturnCardCheckResult" name="Return card validation result">
-      <bpmn:documentation>Publish CardValidationResult with Boolean cardValid and the incoming cardCheckId as the correlation key. Use a positive message TTL so the reply can wait for the marketplace subscription.</bpmn:documentation>
-      <bpmn:extensionElements>
-        <zeebe:taskDefinition type="return-card-validation-result"/>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_VerifyToReturnCheck</bpmn:incoming>
-      <bpmn:outgoing>Flow_ReturnCheckToEnd</bpmn:outgoing>
-    </bpmn:sendTask>
-    <bpmn:endEvent id="Event_CardCheckComplete" name="Card check complete">
-      <bpmn:incoming>Flow_ReturnCheckToEnd</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:sequenceFlow id="Flow_CheckRequestedToVerify" sourceRef="Event_CardCheckRequested" targetRef="Activity_VerifySandboxCard"/>
-    <bpmn:sequenceFlow id="Flow_VerifyToReturnCheck" sourceRef="Activity_VerifySandboxCard" targetRef="Activity_ReturnCardCheckResult"/>
-    <bpmn:sequenceFlow id="Flow_ReturnCheckToEnd" sourceRef="Activity_ReturnCardCheckResult" targetRef="Event_CardCheckComplete"/>
   </bpmn:process>
   <bpmn:process id="Process_1rdoe07" isExecutable="false">
     <bpmn:startEvent id="Event_1xiq0ub" name="Payment request received">
@@ -1144,39 +1116,9 @@
           <dc:Bounds x="2206" y="1946" width="88" height="27"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Participant_CardValidationService_di" bpmnElement="Participant_CardValidationService" isHorizontal="true" bioc:fill="#e9ddf7" bioc:stroke="#5d4380" color:background-color="#e9ddf7" color:border-color="#5d4380">
-        <dc:Bounds x="2130" y="80" width="740" height="350"/>
+      <bpmndi:BPMNShape id="Participant_CardValidationService_di" bpmnElement="Participant_CardValidationService" isHorizontal="true" bioc:fill="#e9ddf7" bioc:stroke="#5d4380" color:background-color="#e9ddf7" color:border-color="#5d4380" isExpanded="false">
+        <dc:Bounds x="2130" y="165" width="740" height="140"/>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_CardCheckRequested_di" bpmnElement="Event_CardCheckRequested">
-        <dc:Bounds x="2200" y="217" width="36" height="36"/>
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2175" y="265" width="86" height="28"/>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_VerifySandboxCard_di" bpmnElement="Activity_VerifySandboxCard">
-        <dc:Bounds x="2290" y="195" width="150" height="80"/>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_ReturnCardCheckResult_di" bpmnElement="Activity_ReturnCardCheckResult">
-        <dc:Bounds x="2510" y="195" width="145" height="80"/>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_CardCheckComplete_di" bpmnElement="Event_CardCheckComplete">
-        <dc:Bounds x="2750" y="217" width="36" height="36"/>
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2721" y="265" width="94" height="28"/>
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_CheckRequestedToVerify_di" bpmnElement="Flow_CheckRequestedToVerify">
-        <di:waypoint x="2236" y="235"/>
-        <di:waypoint x="2290" y="235"/>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_VerifyToReturnCheck_di" bpmnElement="Flow_VerifyToReturnCheck">
-        <di:waypoint x="2440" y="235"/>
-        <di:waypoint x="2510" y="235"/>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_ReturnCheckToEnd_di" bpmnElement="Flow_ReturnCheckToEnd">
-        <di:waypoint x="2655" y="235"/>
-        <di:waypoint x="2750" y="235"/>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Activity_RequestCardValidation_di" bpmnElement="Activity_RequestCardValidation">
         <dc:Bounds x="1365" y="520" width="150" height="80"/>
       </bpmndi:BPMNShape>
@@ -1254,18 +1196,13 @@
         <di:waypoint x="1515" y="560"/>
         <di:waypoint x="2010" y="560"/>
         <di:waypoint x="2010" y="235"/>
-        <di:waypoint x="2200" y="235"/>
+        <di:waypoint x="2130" y="235"/>
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1690" y="536" width="144" height="17"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="MessageFlow_ReturnCardCheck_di" bpmnElement="MessageFlow_ReturnCardCheck">
-        <di:waypoint x="2582" y="275"/>
-        <di:waypoint x="2582" y="365"/>
-        <di:waypoint x="2075" y="365"/>
-        <di:waypoint x="2075" y="690"/>
-        <di:waypoint x="1515" y="690"/>
-        <bpmndi:BPMNLabel>
+        <di:waypoint x="2130" y="275"/><di:waypoint x="2075" y="275"/><di:waypoint x="2075" y="690"/><di:waypoint x="1515" y="690"/><bpmndi:BPMNLabel>
           <dc:Bounds x="1690" y="666" width="144" height="17"/>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
