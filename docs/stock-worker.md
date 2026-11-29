@@ -2,9 +2,13 @@
 
 Issue [#32 / S2-06](https://github.com/sungurz/bristol-food-marketplace/issues/32). This is the running stock-check service for Use Case 2, including the Camunda connection. The [validation module guide](stock-validation.md) describes the basket checks and error fields.
 
+## Sprint 3 update
+
+The [current stock and payment follow-up guide](sprint3-stock-and-follow-up.md) adds `revalidate-stock` and a shared persistent inventory. Use Node.js 22.13 or later. When `BRFN_STATE_DB` is set, stock checks read that database and the catalogue file is initial seed data only. The instructions below describe the earlier component mode.
+
 ## Start it
 
-Use Node.js 22 or later and Camunda 8's Orchestration Cluster REST API. No npm packages are required. Run from the repository root:
+Use Node.js 22.13 or later and Camunda 8's Orchestration Cluster REST API. No npm packages are required. Run from the repository root:
 
 ```sh
 node --test
@@ -39,7 +43,7 @@ Timing settings must be positive integers. Activation must fit the HTTP timeout;
 
 ## Exact model connection
 
-The worker registers for `validate-stock`, matching `Activity_0x7ig7l` in [Checkout diagram.bpmn](../Diagrams/Checkout%20diagram.bpmn). It fetches only `basket`; it ignores a process/Form `products` variable and loads authoritative stock from configuration.
+The worker registers for `validate-stock`, matching `Activity_0x7ig7l` in [Customer checkout and order preparation.bpmn](../Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn). It fetches only `basket`; it ignores a process/Form `products` variable and loads authoritative stock from configuration.
 
 ```json
 {

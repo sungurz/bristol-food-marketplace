@@ -3,7 +3,7 @@
 Issue: #33 (S2-07)
 Prepared by: Efe Genc
 
-This worker runs the checkout service task **4. Check the choices and 48-hour preparation time** (job type `validate-fulfilment`) in `Diagrams/Checkout diagram.bpmn`.
+This worker runs the checkout service task **4. Check the choices and 48-hour preparation time** (job type `validate-fulfilment`) in `Diagrams/Customer checkout and order preparation.bpmn`.
 
 ## What it checks
 

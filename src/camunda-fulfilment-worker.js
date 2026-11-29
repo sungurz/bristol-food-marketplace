@@ -195,6 +195,7 @@ export function readPrepareFulfilmentConfig(env = process.env) {
     client: { url: env.CAMUNDA_REST_URL || 'http://localhost:8080/v2', token: env.CAMUNDA_TOKEN, timeoutMs: requestTimeoutMs },
     source: {
       file: env.STOCK_URL ? undefined : resolve(env.STOCK_FILE || 'examples/stock-catalogue.json'),
+      ...(env.BRFN_STATE_DB ? { database: resolve(env.BRFN_STATE_DB) } : {}),
       url: env.STOCK_URL, token: env.STOCK_TOKEN, timeoutMs: stockTimeoutMs,
     },
     producerOptionsFile: resolve(env.FULFILMENT_OPTIONS_FILE || 'examples/producer-fulfilment-options.json'),

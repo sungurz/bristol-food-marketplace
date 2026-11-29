@@ -165,6 +165,6 @@ test('worker activates the BPMN prepare-fulfilment job type', async () => {
 test('configuration uses the project sample files by default', () => {
   const config = readPrepareFulfilmentConfig({});
   assert.equal(config.client.url, 'http://localhost:8080/v2');
-  assert.match(config.producerOptionsFile, /examples\/producer-fulfilment-options\.json$/);
-  assert.match(config.source.file, /examples\/stock-catalogue\.json$/);
+  assert.match(config.producerOptionsFile, /examples[/\\]producer-fulfilment-options\.json$/);
+  assert.match(config.source.file, /examples[/\\]stock-catalogue\.json$/);
 });

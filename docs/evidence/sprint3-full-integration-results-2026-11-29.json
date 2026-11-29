@@ -1,0 +1,206 @@
+{
+  "date": "2026-11-29",
+  "status": "Verified review implementation; see branch and pull request for publication status. Formal assessment submission not confirmed.",
+  "baseCommit": "3f3d6fafbf43e3d67c2bcb6947df6409ecfcdb7b",
+  "branch": "sprint-3/stock-and-payment-follow-up",
+  "nodeVersion": "24.22.3",
+  "camundaVersion": "8.10.9",
+  "automatedTests": {
+    "total": 176,
+    "passed": 176,
+    "failed": 0
+  },
+  "integratedRuns": {
+    "date": "2026-11-29T19:51:42.430Z",
+    "scope": "Both actual operational models, seven deployed Forms, real worker polling and an HTTP simulated external service. No service tasks manually completed.",
+    "timerSetting": "PT1S for isolated integration checks; normal default PT30S",
+    "results": [
+      {
+        "scenario": "success-with-amendment",
+        "passed": true,
+        "orderId": "ORD-f2c66267-a619-4adc-9683-b82fba823654",
+        "checkoutInstance": "2251799814385080",
+        "customerInstance": "2251799814385343",
+        "marketplaceInstance": "2251799814385323",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "decline-then-retry",
+        "passed": true,
+        "orderId": "ORD-02706352-75f5-49f9-8665-11ba1524e843",
+        "checkoutInstance": "2251799814385613",
+        "customerInstance": "2251799814385801",
+        "marketplaceInstance": "2251799814385781",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 2,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "decline-then-cancel",
+        "passed": true,
+        "orderStatus": "cancelled",
+        "paymentAttempts": 1,
+        "simulatedCharges": 0,
+        "stockUnchanged": true
+      },
+      {
+        "scenario": "outage-and-worker-restart",
+        "passed": true,
+        "orderId": "ORD-5cb0561c-b5d7-4d14-a163-b202721cbca0",
+        "checkoutInstance": "2251799814386606",
+        "customerInstance": "2251799814386794",
+        "marketplaceInstance": "2251799814386774",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "notification-recovery",
+        "passed": true,
+        "orderId": "ORD-f85bb191-3374-4258-b366-177862a809a3",
+        "checkoutInstance": "2251799814387164",
+        "customerInstance": "2251799814387330",
+        "marketplaceInstance": "2251799814387310",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "invalid-card-then-retry",
+        "passed": true,
+        "orderId": "ORD-abab2724-b2f0-43a2-899b-7d596cc6ede1",
+        "checkoutInstance": "2251799814387633",
+        "customerInstance": "2251799814387822",
+        "marketplaceInstance": "2251799814387802",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "checkout-cancel",
+        "passed": true,
+        "orders": 0,
+        "paymentProcesses": 0
+      },
+      {
+        "scenario": "retry-limit",
+        "passed": true,
+        "orderStatus": "cancelled",
+        "paymentAttempts": 3,
+        "simulatedCharges": 0,
+        "stockUnchanged": true
+      },
+      {
+        "scenario": "amendment-cancel",
+        "passed": true,
+        "orders": 0,
+        "paymentProcesses": 0,
+        "inventoryDeductions": 0
+      },
+      {
+        "scenario": "arrangement-cancel",
+        "passed": true,
+        "orders": 0,
+        "paymentProcesses": 0,
+        "inventoryDeductions": 0
+      },
+      {
+        "scenario": "changed-stock-before-order",
+        "passed": true,
+        "orders": 0,
+        "paymentProcesses": 0,
+        "inventoryDeductions": 0,
+        "stockRecheckedBeforeOrder": true
+      }
+    ],
+    "sourceFiles": {
+      "Diagrams/Customer checkout and order preparation.bpmn": "15eb1563e2eab6bc8f046d70d59e8560a25f5c3f9dde4c769aad1bc464381585",
+      "Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn": "062a3fd2139b5069b5899b39b3b6ae94bbad8740ec8b85e709623f1ee5dec65c",
+      "forms/brfn-checkout-amend.form": "c0c997db869afd26c26871d8d090d07d348e844db5236cf66d4e56f51861ef92",
+      "forms/brfn-checkout-fulfilment.form": "c2e3f02a366d49f4a108e766dbb07733d6b28916ff48844ec1419cff24dbb54b",
+      "forms/brfn-checkout-review.form": "4edd046f754f418ff424ef2b32cb242828ee086eedb28471a11048eb30282ccd",
+      "forms/brfn-checkout-stock-recovery.form": "ae18e74d3209163d78047f339e163daa7e4fd1c61a0d798721674996c33b309f",
+      "forms/form_1.form": "51986e5a00845d4969416a7baea05eb5010cb3906b7ae5d35467911f081c0190",
+      "forms/form_2.form": "a7fcde37cb537f29b539f90a91a851139e78a3c66933efb555933a350cabdf43",
+      "forms/form_3.form": "90d1f8eecee8ff47bdc8d1c0d9f49115c0ce7a769b868e09704f1acd7244ea71",
+      "src/payment-integration.js": "9ecfc3015172f960ff11c7794c7c87b1dd0179b5903e9dd8893964b55eea6844",
+      "src/camunda-marketplace-worker.js": "874df5233586445690ababa7a8218b7459975ee983b4113fa3d0c7fcce49943d",
+      "src/sandbox-service.js": "15ff7be1ba44c412a996e8a09be580affd1d103e4b422f1a4901567535ce0d64",
+      "src/payment-follow-up.js": "ddc05c0643799d3fdd91d929e0b41231e2e0fc3fa2031159d88145416a9a9a85",
+      "src/camunda-follow-up-worker.js": "5dd9319c85f59f804fc19d428412b357a7916add2188bef95e7a0229bcd98fb8",
+      "scripts/check-integrated-camunda.js": "1622bab07a69fbde844c145997ad62fde189fdd78d11a2b9e64be5bba5d1a4e6"
+    }
+  },
+  "separateCliRun": {
+    "passed": true,
+    "scope": "Separate service and worker CLI processes, normal deployed process IDs, start-checkout CLI, real user-task completions and automatic service tasks",
+    "checkoutId": "CHK-da28b7b1-7064-4e4a-a202-ccd4c7312834",
+    "orderId": "ORD-be96303a-eff7-4c38-ab73-b738a323ee90",
+    "instances": [
+      "2251799813700216",
+      "2251799813700421",
+      "2251799813700401"
+    ],
+    "amountInPence": 1600,
+    "stockRemaining": [
+      1,
+      3
+    ],
+    "simulatedCharges": 1,
+    "notifications": 2
+  },
+  "paymentForms": {
+    "retryReadOnlyAtLimit": true,
+    "retryEnabledWithAttempts": true,
+    "confirmationShowsOrderAndAmount": true,
+    "paymentFieldsValidate": true,
+    "warnings": []
+  },
+  "diagramImportWarnings": [],
+  "cancellationForms": [
+    {
+      "form": "amend",
+      "cancelWithoutRequiredDetails": true,
+      "warnings": 0
+    },
+    {
+      "form": "fulfilment",
+      "cancelWithoutRequiredDetails": true,
+      "warnings": 0
+    }
+  ],
+  "separateCliRunNote": "Earlier verification on 29 November, before the activation concurrency limit and amendment/arrangement cancellation additions. The latest integratedRuns record covers the current source.",
+  "demoEvidence": "../demo/sprint3/screenshots/"
+}

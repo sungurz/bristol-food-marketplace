@@ -1,3 +1,13 @@
+## Connected checkout and payment - Sprint 3
+
+The operational checkout and payment models are now connected, including Forms, HTTP simulated card/payment services, commission, inventory and producer notifications. **176 automated tests and eleven end-to-end Camunda scenarios passed**, plus a successful run using the separate CLI worker/service and ordinary process IDs.
+
+Start with the [complete setup and demonstration guide](docs/integrated-marketplace.md) and [recorded results](docs/evidence/sprint3-full-integration-results-2026-11-29.json). Deploy with `node scripts/deploy-marketplace.js`, run `node src/sandbox-service.js` and `node src/camunda-marketplace-worker.js` using the shared database, then start with `node scripts/start-checkout.js`.
+
+Review branch: `sprint-3/stock-and-payment-follow-up`. This implementation is for team review; a GitHub publication is separate from formal assessment submission.
+
+[View the numbered demonstration screenshots](docs/demo/sprint3/screenshots/).
+
 ## Team roles and responsibilities
 
 The team consists of Kaan, Gokdeniz, Ahmet and Efe. The responsibilities
@@ -17,7 +27,7 @@ and be able to explain the submitted artefacts.
 
 ## Sprint 2 checkout model
 
-The [checkout and order-preparation model](Diagrams/Checkout%20diagram.bpmn), [image preview](Diagrams/Checkout%20diagram.png) and [reading guide](docs/checkout-order-preparation.md) cover issue #29. The guide records validation, connection settings, remaining integration work and contribution information. This model is separate from the stock-validation code in PR #42.
+The [checkout and order-preparation model](Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn), [image preview](Diagrams/Customer%20checkout%20and%20order%20preparation.png) and [reading guide](docs/checkout-order-preparation.md) cover issue #29. The guide records validation, connection settings, remaining integration work and contribution information. This model is separate from the stock-validation code in PR #42.
 
 ## Project management approach
 
@@ -62,7 +72,7 @@ and signed by all members before submission through the repository.
 
 ## Sprint 2 setup
 
-Use Node.js 22 or later, Camunda Desktop Modeler and Camunda 8 Run 8.10.
+Use Node.js 22.13 or later, Camunda Desktop Modeler and Camunda 8 Run 8.10.
 The Node scripts use built-in modules. Run them from the repository root.
 
 1. Follow the [Camunda 8 Run setup guide](https://docs.camunda.io/docs/self-managed/quickstart/developer-quickstart/c8run/install-start/) to extract Camunda. From the extracted Camunda folder, run `./c8run start` on macOS or Linux, or `.\c8run.exe start` in Windows PowerShell.
@@ -75,7 +85,7 @@ Deploy the checkout BPMN and its four forms together. The checkout model uses de
 
 ```sh
 curl --fail-with-body http://localhost:8080/v2/deployments \
-  -F 'resources=@Diagrams/Checkout diagram.bpmn' \
+  -F 'resources=@Diagrams/Customer checkout and order preparation.bpmn' \
   -F 'resources=@forms/brfn-checkout-stock-recovery.form' \
   -F 'resources=@forms/brfn-checkout-amend.form' \
   -F 'resources=@forms/brfn-checkout-fulfilment.form' \
@@ -120,4 +130,4 @@ In [Tasklist](http://localhost:8080/tasklist), open **Read problems and change t
 
 4. In Operate, open the instance and check that it reached **Test payment recorded**. The **Variables** tab should show `paymentStatus = "succeeded"`, `paymentReference = "SIM-ATTEMPT-003"`, and `paymentProvider = "simulated"`. If the worker exits during a temporary API failure, check the topology endpoint and restart it. [Payment demo notes and evidence](docs/s2-09-test-payment.md)
 
-For the group review, use the [S2-11 integration record](docs/s2-11-integration.md) to show the two-producer order passing from checkout to payment and commission. The recorded run used confirmed checkout data and produced a £16.00 payment and £0.80 commission.
+For the group review, use the [S2-11 integration record](docs/s2-11-integration.md) to show the two-producer order passing from checkout to payment and commission. The recorded run used confirmed checkout data and produced a Â£16.00 payment and Â£0.80 commission.

@@ -1,11 +1,11 @@
 {
   "name": "brfn-stock-validation",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Initial multi-producer basket stock validation for Sprint 2 issue 32.",
+  "description": "BRFN checkout, simulated payment and order confirmation.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "test": "node --test",
@@ -14,6 +14,14 @@
     "worker:stock": "node src/camunda-stock-worker.js",
     "test:camunda:stock": "node scripts/check-stock-camunda.js",
     "worker:validate-fulfilment": "node src/camunda-validate-fulfilment-worker.js",
-    "demo:validate-fulfilment": "node examples/validate-fulfilment-demo.js"
+    "demo:validate-fulfilment": "node examples/validate-fulfilment-demo.js",
+    "worker:follow-up": "node src/camunda-follow-up-worker.js",
+    "state": "node scripts/brfn-state.js",
+    "test:camunda:sprint3": "node scripts/check-sprint3-camunda.js",
+    "worker:marketplace": "node src/camunda-marketplace-worker.js",
+    "service:sandbox": "node src/sandbox-service.js",
+    "deploy": "node scripts/deploy-marketplace.js",
+    "checkout:start": "node scripts/start-checkout.js",
+    "test:camunda:integrated": "node scripts/check-integrated-camunda.js"
   }
 }

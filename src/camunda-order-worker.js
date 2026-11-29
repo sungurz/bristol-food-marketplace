@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { CamundaApiError, createCamundaClient } from './camunda-stock-worker.js';
 import { createStockSource } from './stock-source.js';
 import { createFileStore } from './order-store.js';
+import { createWorkflowStore } from './workflow-store.js';
 import { createMarketplaceOrder, createProducerOrder, OrderCreationError } from './order-creation.js';
 
 export const ORDER_JOB_TYPES = ['create-marketplace-order', 'create-producer-order'];
@@ -131,11 +132,13 @@ export function readOrderWorkerConfig(env = process.env) {
     source: {
       file: env.STOCK_URL ? undefined : resolve(env.STOCK_FILE || 'examples/stock-catalogue.json'),
       url: env.STOCK_URL,
+      ...(env.BRFN_STATE_DB ? { database: resolve(env.BRFN_STATE_DB) } : {}),
       token: env.STOCK_TOKEN,
       timeoutMs: sourceTimeoutMs,
     },
     // Default is next to the repository, not inside Git-tracked source.
     orderDirectory: resolve(env.ORDER_STORE_DIR || '../brfn-order-data'),
+    ...(env.BRFN_STATE_DB ? { database: resolve(env.BRFN_STATE_DB) } : {}),
     jobTimeoutMs,
     activationTimeoutMs,
     pollMs: integer('ORDER_POLL_MS', 500),
@@ -148,15 +151,18 @@ async function main() {
   const stop = () => controller.abort();
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  const store = config.database ? createWorkflowStore({ database: config.database })
+    : createFileStore({ directory: config.orderDirectory });
   try {
     await runOrderWorker({
       ...config,
       client: createCamundaClient(config.client),
       loadProducts: createStockSource(config.source),
-      store: createFileStore({ directory: config.orderDirectory }),
+      store,
       signal: controller.signal,
     });
   } finally {
+    store.close?.();
     process.removeListener('SIGINT', stop);
     process.removeListener('SIGTERM', stop);
   }

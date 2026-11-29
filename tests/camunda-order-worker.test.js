@@ -195,8 +195,8 @@ test('worker polls both BPMN job types and requests only their expected variable
 
 test('worker configuration keeps store data outside the repository by default', () => {
   const config = readOrderWorkerConfig({});
-  assert.ok(config.orderDirectory.endsWith('/brfn-order-data'));
-  assert.ok(config.source.file.endsWith('/examples/stock-catalogue.json'));
+  assert.match(config.orderDirectory, /[/\\]brfn-order-data$/);
+  assert.match(config.source.file, /[/\\]examples[/\\]stock-catalogue\.json$/);
   assert.throws(() => readOrderWorkerConfig({ STOCK_FILE: 'a.json', STOCK_URL: 'https://example.com' }),
     /not both/);
 });

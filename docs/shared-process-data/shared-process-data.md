@@ -2,6 +2,15 @@
 
 Issue: [#31 / S2-05](https://github.com/sungurz/bristol-food-marketplace/issues/31) · Owner: Ahmet 
 
+## Local Sprint 3 implementation - 29 November 2026
+
+The original Sprint 2 design/status notes below are a historical baseline. The [complete integrated run guide](../integrated-marketplace.md) is the current startup reference. The current [stock and payment follow-up guide](../sprint3-stock-and-follow-up.md) records the locally implemented #48/#53 contract, setup and actual test scope. These local changes are not yet pushed.
+
+- `revalidate-stock` runs after customer confirmation and before order creation. It rewrites `stockValidation`; a shortage returns to amendment and `STOCK_RECHECK_UNAVAILABLE` reaches recovery/cancel.
+- `b-confirm`, `b-inventory` and `b-producer` require the saved `orderId`, matching `amountInPence`, `paymentStatus = "succeeded"`, `paymentAttemptId`, `paymentReference` and `paymentProvider` (`simulated` or `sandbox`). Overall state remains `orderStatus`; no alias is introduced.
+- They return confirmed `producerOrders`/`orderStatus`, `inventoryUpdated`, `inventoryDeduction`, `producerNotificationResults`, `followUpStatus` and `followUpError` as applicable. Follow-up status values are `confirmed`, `inventory_updated`, `completed`, `notification_retry_required` and `review_required`.
+- Checkout stock, preparation, order creation and follow-up use the same configured `BRFN_STATE_DB`. Order confirmation, inventory deductions and producer messages have durable duplicate protection. The [integrated worker and HTTP simulation](../integrated-marketplace.md) now connect the complete operational flows locally. This supports #50/#51/#54/#55; it does not close their issues or replace team review.
+
 ## Why this document exists
 
 Our checkout and payment processes are built by different people, in different models, with different workers behind them. They only work together if everyone means the same thing by the same name. If one model writes `paymentStatus` and another checks `paymentOutcome`, both look fine on their own and the order still gets stuck between them.
@@ -10,8 +19,9 @@ This document is the one place where we agree those names: what each variable is
 
 It covers Use Case 2, as split in the [functional scope](../two-major-functionalities-scope.md):
 
-- **Functionality A – Checkout and order creation.** [Checkout diagram](../../Diagrams/Checkout%20diagram.bpmn) (#29).
+- **Functionality A – Checkout and order creation.** [Checkout diagram](../../Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn) (#29).
 - **Functionality B – Payment and commission.** [S2-04 model](../../Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn) (#30) and [S2-09 test payment](../../Diagrams/s2-09-test-payment.bpmn) (#35).
+
 
 ### How this document is organised
 
@@ -20,7 +30,7 @@ It is deliberately split in three, so nobody mistakes a plan for something that 
 | Part | Sections | What it contains |
 |---|---|---|
 | **Sprint 2 shared data** | 1 to 6 | What our models and workers use now, plus the few names they still need. This is what issue #31 asks for. |
-| **Planned for Sprint 3** | 7 | Changes the group intends to make. **None of them is implemented.** |
+| **Planned for Sprint 3** | 7 | Changes the group intends to make. Planning baseline; current local work is recorded above. |
 | **Open decisions** | 8 | Questions nobody has answered yet. |
 
 In the tables, the "Status" column says **In use** when a committed model or worker already uses the name exactly as written, and **To add** when it is defined here but nothing writes it yet.
@@ -221,7 +231,7 @@ Stock has no status variable. What the models do today:
 2. Stock is **deducted** after a successful payment, by "Update inventory without duplicate deduction".
 3. A declined payment or a cancellation therefore needs no stock to be restored.
 
-**Known limits of this.** Two customers can both pass the stock check for the last item, and nothing yet guarantees that a repeated job deducts only once. Both are Sprint 3 work; see section 7.
+**Current local stock rule.** Recheck after confirmation, before order creation. Paid deductions are atomic and recorded once per order in the shared database. There is no reservation: a later paid-stock shortage pauses for reconciliation, without negative or partial deductions. See the current implementation guide above.
 
 ## 4. Process handoffs
 
@@ -278,7 +288,7 @@ Before the review Form, preparation should produce this **trusted quote** from t
 }
 ```
 
-The larger JSON below shows the process variables at the end of the payment process. The complete file, [order-success.json](order-success.json), adds the stock before and after and the notifications sent.
+The larger JSON below shows the process variables at the end of the payment process. The complete file, [order-success.json](order-success-.json), adds the stock before and after and the notifications sent.
 
 ```json
 {
@@ -353,7 +363,7 @@ The same basket as order `ORD-1002`, but the sandbox declines the payment. The v
 }
 ```
 
-Nothing else moves. The order stays open, both producer orders stay `awaiting_payment`, stock is untouched, no commission is calculated and no producer hears about it. The complete file is [payment-failed.json](payment-failed.json).
+Nothing else moves. The order stays open, both producer orders stay `awaiting_payment`, stock is untouched, no commission is calculated and no producer hears about it. The complete file is [payment-failed.json](payment-failed-.json).
 
 ### 5.3 Other situations
 
@@ -387,17 +397,13 @@ The acceptance criterion asks that the data is used consistently, not only writt
 | S2-04: message matching | `orderId` for customer messages, `paymentAttemptId` for provider replies | Yes |
 | S2-09 worker | Takes `orderId`, `paymentAttemptId`, `amountInPence`; returns `paymentStatus`, `paymentReference`, `paymentProvider` | Yes |
 
-### 6.1 Known model-documentation mismatch: `orderState`
+### 6.1 Canonical overall-order name
 
-**Canonical choice: `orderStatus`.** Section 2.1, section 3.1, the order-creation handoff in section 4, and both sample outcome files all use `orderStatus` with values such as `awaiting_payment` and `confirmed`. Do not introduce an `orderState` alias.
-
-The published [Checkout diagram](../../Diagrams/Checkout%20diagram.bpmn), in the documentation of its service task **“Make main order – Waiting for payment”** (`create-marketplace-order`), currently says: `Return orderId and orderState representing awaiting payment.` This is a **wording mismatch in the BPMN task documentation**, not evidence of an executable `orderState` mapping.
-
-**Exact correction still needed in the BPMN file:** replace that sentence with `Return orderId and orderStatus = awaiting_payment.` Then ensure the eventual `create-marketplace-order` worker actually outputs `orderStatus` using the agreed values. The diagram and worker have **not** been modified by this document change; this item remains open until Ahmet updates the BPMN and verifies the implementation.
+Use `orderStatus`. The current [checkout diagram](../../Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn) documents `orderStatus = "awaiting_payment"`, and the order-creation worker outputs that name. The earlier `orderState` wording has already been corrected; no additional alias or executable mapping is required.
 
 ## 7. Planned for Sprint 3
 
-This section describes **remaining work**, not behaviour already demonstrated. Sprint 2 requires initial working automation: the review on 17 November 2026 found no published handlers for `prepare-fulfilment`, `validate-fulfilment`, `create-marketplace-order`, `create-producer-order` or `handoff-payment`, and no working checkout-to-payment handoff. Those initial implementations and a basic multi-producer test must not be mislabelled as finished or postponed merely because Sprint 3 completes the wider behaviour.
+This table records the original Sprint 3 plan. Preparation, fulfilment validation and initial order workers are now present on main. Locally implemented stock/follow-up work and verification are recorded in the guide linked above; complete integration and its evidence remain separate team responsibilities.
 
 | Sprint 3 backlog | Planned completion | Relevant shared data | Owner |
 |---|---|---|---|
@@ -410,7 +416,7 @@ This section describes **remaining work**, not behaviour already demonstrated. S
 
 Any completed functionality must be supported by published code and recorded test evidence; a BPMN job type, documentation paragraph or sample JSON is not proof of a running worker.
 
-## 8. Open decisions and unresolved interfaces
+## 8. Original Sprint 2 planning questions
 
 The following choices still require agreement or implementation checks. The proposed values are **demonstration assumptions**, not real producer facts or claims of completed functionality.
 

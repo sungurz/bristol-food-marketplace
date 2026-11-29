@@ -6,6 +6,8 @@ import { createStockSource } from './stock-source.js';
 
 export const STOCK_JOB_TYPE = 'validate-stock';
 export const STOCK_ERROR_CODE = 'STOCK_CHECK_UNAVAILABLE';
+export const RECHECK_JOB_TYPE = 'revalidate-stock';
+export const RECHECK_ERROR_CODE = 'STOCK_RECHECK_UNAVAILABLE';
 
 export class CamundaApiError extends Error {
   constructor(status, path) {
@@ -39,13 +41,14 @@ export function createCamundaClient({ url, token, timeoutMs = 10000 }) {
 
 export async function processStockJob(job, { client, loadProducts }) {
   const path = `/jobs/${encodeURIComponent(job.jobKey)}`;
+  const errorCode = job.type === RECHECK_JOB_TYPE ? RECHECK_ERROR_CODE : STOCK_ERROR_CODE;
   let products;
   try {
     products = await loadProducts();
   } catch {
     const stockValidation = {
       canCheckout: false,
-      errors: [{ code: STOCK_ERROR_CODE, message: 'Stock could not be checked. Try again or cancel checkout.' }],
+      errors: [{ code: errorCode, message: 'Stock could not be checked. Try again or cancel checkout.' }],
     };
     // Error payloads stay local to the catch event unless it has output mappings.
     // Clear any previous success at process scope before triggering recovery.
@@ -54,7 +57,7 @@ export async function processStockJob(job, { client, loadProducts }) {
       variables: { stockValidation }, local: true,
     });
     await client.post(`${path}/error`, {
-      errorCode: STOCK_ERROR_CODE,
+      errorCode,
       errorMessage: 'The trusted stock source is unavailable or invalid.',
       variables: { stockValidation },
     });
@@ -68,11 +71,13 @@ export async function processStockJob(job, { client, loadProducts }) {
 export async function runStockWorker({ client, loadProducts, signal, log = console.log,
   jobTimeoutMs = 60000, activationTimeoutMs = 5000, pollMs = 500, maxBackoffMs = 10000 }) {
   let backoff = pollMs;
-  log(`Waiting for ${STOCK_JOB_TYPE} jobs.`);
+  const jobTypes = [STOCK_JOB_TYPE, RECHECK_JOB_TYPE];
+  let nextType = 0;
+  log(`Waiting for ${jobTypes.join(' and ')} jobs.`);
   while (!signal?.aborted) {
     try {
       const response = await client.post('/jobs/activation', {
-        type: STOCK_JOB_TYPE,
+        type: jobTypes[nextType],
         worker: 'brfn-stock-worker',
         timeout: jobTimeoutMs,
         requestTimeout: activationTimeoutMs,
@@ -82,9 +87,10 @@ export async function runStockWorker({ client, loadProducts, signal, log = conso
       if (!Array.isArray(response?.jobs)) throw new Error('Camunda activation response has no jobs list.');
       for (const job of response.jobs) {
         // Finish an activated job before stopping; source and API calls have bounded timeouts.
-        const outcome = await processStockJob(job, { client, loadProducts });
+        const outcome = await processStockJob({ ...job, type: jobTypes[nextType] }, { client, loadProducts });
         log(`Stock job ${job.jobKey}: ${outcome}.`);
       }
+      nextType = (nextType + 1) % jobTypes.length;
       backoff = pollMs;
       if (response.jobs.length) continue;
     } catch (error) {
@@ -123,6 +129,7 @@ export function readStockWorkerConfig(env = process.env) {
     source: {
       file: env.STOCK_URL ? undefined : resolve(env.STOCK_FILE || 'examples/stock-catalogue.json'),
       url: env.STOCK_URL, token: env.STOCK_TOKEN, timeoutMs: sourceTimeoutMs,
+      ...(env.BRFN_STATE_DB ? { database: resolve(env.BRFN_STATE_DB) } : {}),
     },
     jobTimeoutMs, activationTimeoutMs, pollMs: integer('STOCK_POLL_MS', 500),
   };
