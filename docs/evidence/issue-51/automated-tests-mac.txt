@@ -1,0 +1,390 @@
+User-supplied Mac Terminal output. Node.js v26.13.1.
+Extracted from Pasted markdown(1).md; shell prompts and installer commands omitted.
+
+✔ calculates commission and payout for one producer (0.726291ms)
+
+✔ reconciles the shared two-producer example and preserves order details (0.437667ms)
+
+✔ rounds half a penny up for each producer before adding commissions (0.060416ms)
+
+✔ rounds below half a penny down and handles a zero subtotal (0.053666ms)
+
+✔ rejects an empty or malformed producer list (0.15625ms)
+
+✔ rejects blank or duplicate producer IDs (0.050833ms)
+
+✔ rejects amounts that cannot be represented as whole pence (0.068875ms)
+
+✔ rejects a combined subtotal outside the safe integer range (0.042167ms)
+
+✔ prepares two Form rows, producer order-loop entries and the 1600p trusted quote (1.624917ms)
+
+✔ amended basket removes old producers, choices and quote lines (0.479834ms)
+
+✔ combines repeated basket lines using only the catalogue price (0.168584ms)
+
+✔ rejects missing prices, missing producer options and unsupported source values (0.50525ms)
+
+✔ rejects invalid quantities, huge totals, missing products and stock not approved (0.205ms)
+
+✔ loads trusted producer configuration from a file (8.567958ms)
+
+✔ completes the Camunda preparation job with four contracted variables (0.376834ms)
+
+✔ bad trusted inputs create an incident without completing the task (0.187208ms)
+
+✔ temporary source failures use Camunda retries (0.194125ms)
+
+✔ worker activates the BPMN prepare-fulfilment job type (0.332084ms)
+
+✔ configuration uses the project sample files by default (0.14425ms)
+
+✔ marketplace polling leaves capacity for task submissions and visits every job type (34.976167ms)
+
+✔ marketplace job uses trusted product prices and completes with agreed variables (11.394167ms)
+
+✔ producer job returns local producerOrder for BPMN multi-instance collection (0.518125ms)
+
+✔ an invalid confirmation fails the job without retrying invalid data (0.259042ms)
+
+✔ a temporary trusted-source failure decrements Camunda retries (0.149292ms)
+
+✔ a Camunda completion error can be retried without duplicating a saved order (0.588667ms)
+
+✔ Camunda order jobs use the same persistent order after worker restart (36.886625ms)
+
+✔ worker polls both BPMN job types and requests only their expected variables (0.360334ms)
+
+✔ worker configuration keeps store data outside the repository by default (0.156209ms)
+
+✔ demo 1: a time 24 hours away is rejected with an understandable message (3.792417ms)
+
+✔ demo 2: times 72 hours away are accepted, so checkout continues to review (0.570458ms)
+
+✔ demo 3: delivery is rejected for a producer that only offers collection (0.177167ms)
+
+✔ exactly 48 hours is accepted; one minute less is rejected (0.153708ms)
+
+✔ accepts the Form time format with or without seconds and with an offset (0.152041ms)
+
+✔ missing or unreadable choices are explained per producer (0.150666ms)
+
+✔ every producer needs exactly one choice, and only producers in the order are allowed (0.165459ms)
+
+✔ missing or invalid trusted options are contract errors, not customer errors (0.334584ms)
+
+✔ worker completes the job with the result, using the server clock (0.259458ms)
+
+✔ worker raises an incident (no retries) when trusted options are missing (0.178542ms)
+
+✔ worker loop activates the right job type and fetches only the variables it needs (0.31475ms)
+
+✔ configuration has safe defaults and rejects impossible timeouts (0.160917ms)
+
+✔ single-producer order is created awaiting payment with a trusted total (3.630792ms)
+
+✔ multi-producer order matches the shared sample data (9.96875ms)
+
+✔ producer orders feed the existing commission calculation (0.2365ms)
+
+✔ repeated basket lines are combined into one item (0.176083ms)
+
+✔ prices come from the catalogue, not from the basket (0.1675ms)
+
+✔ an order is refused if prices changed since the customer saw the quote (0.3185ms)
+
+✔ an order is refused if quote lines differ despite an unchanged total (0.090916ms)
+
+✔ a retried order task returns the same order instead of a duplicate (0.134291ms)
+
+✔ a retry rejects a changed basket instead of silently reusing the existing order (0.147875ms)
+
+✔ a retry rejects changed fulfilment choices, customer or confirmed quote (0.193041ms)
+
+✔ a retry accepts the same confirmed items and selections in a different order (0.098125ms)
+
+✔ a retried producer-order task returns the same producer order (0.098583ms)
+
+✔ parallel producer-order tasks, including a duplicate, create one order per producer (0.116083ms)
+
+✔ parallel runs of the same order task create one order (0.093666ms)
+
+✔ parallel conflicting confirmations do not both succeed (0.09475ms)
+
+✔ a retry repairs an order whose second save failed, so producer orders find their parent (0.1345ms)
+
+✔ different checkouts create different orders (0.088958ms)
+
+✔ changing a returned order does not change the saved one (0.066042ms)
+
+✔ the default IDs are unique (0.459667ms)
+
+▶ invalid input is rejected with a clear code and nothing is saved
+
+  ✔ missing checkoutId (0.057083ms)
+
+  ✔ missing customerId (0.035833ms)
+
+  ✔ empty basket (0.052833ms)
+
+  ✔ missing product data (0.036375ms)
+
+  ✔ item without producer (0.034708ms)
+
+  ✔ zero quantity (0.027167ms)
+
+  ✔ fractional quantity (0.027375ms)
+
+  ✔ unknown product (0.041292ms)
+
+  ✔ product without price (0.067ms)
+
+  ✔ no choice for one producer (0.066625ms)
+
+  ✔ unknown method (0.046084ms)
+
+  ✔ bad date (0.051959ms)
+
+  ✔ stock check failed (0.036083ms)
+
+  ✔ no stock check result (0.0515ms)
+
+  ✔ fulfilment check failed (0.016709ms)
+
+  ✔ no fulfilment check result (0.050875ms)
+
+  ✔ checkout not confirmed (0.0215ms)
+
+  ✔ no checkout decision (0.016709ms)
+
+  ✔ date in the past (0.03625ms)
+
+  ✔ date exactly now (0.027584ms)
+
+  ✔ duplicate catalogue record (0.129667ms)
+
+  ✔ two choices for one producer (0.081625ms)
+
+✔ invalid input is rejected with a clear code and nothing is saved (1.992458ms)
+
+✔ producer orders need an existing order that includes the producer (0.305166ms)
+
+✔ a saved value remains available through a newly created store instance (11.57ms)
+
+✔ parallel store instances never overwrite a saved key (29.4345ms)
+
+✔ an existing order and producer order survive recreating the store (30.507083ms)
+
+✔ a changed confirmation remains a conflict after the worker restarts (17.164375ms)
+
+✔ parallel conflicting checkouts on the same data directory cannot both succeed (14.975125ms)
+
+✔ outage error and unknown outcome survive SQLite reopen and final recovery (81.229667ms)
+
+✔ a connection error is retained after recovery using the same reactivated job (7.150083ms)
+
+✔ duplicate observations deduplicate audit entries and never submit another payment (3.322417ms)
+
+✔ decline and customer retry retain separate histories on the same saved order (3.349417ms)
+
+✔ a mismatched provider result is audited without storing its untrusted body (2.975791ms)
+
+✔ a late unknown response is audited without overwriting the final success (2.51925ms)
+
+✔ confirmation winning first prevents a later cancellation from splitting saved order states (1.023166ms)
+
+✔ cancellation winning first prevents a later confirmation from splitting saved order states (0.8185ms)
+
+✔ simultaneous confirmation and cancellation serialize across two SQLite connections (81.416791ms)
+
+✔ multi-producer success confirms saved orders, deducts exact stock and delivers isolated messages (15.375666ms)
+
+✔ selling the final units makes the product unavailable (1.022916ms)
+
+✔ declined, cancelled, pending and missing outcomes never confirm or deduct (0.6975ms)
+
+✔ incorrect amounts, missing references and reused payment identities are rejected (0.61875ms)
+
+✔ out-of-order follow-up tasks cannot deduct or notify early (0.307125ms)
+
+✔ inventory shortage after payment leaves every product unchanged and requires review (0.863209ms)
+
+✔ lost notification acknowledgement and restart reuse delivery IDs without repeating effects (11.354ms)
+
+✔ simultaneous processes cannot oversell the same inventory (53.297666ms)
+
+✔ recheck reads changed database inventory; bad trusted data takes recovery (5.57425ms)
+
+✔ database rollback preserves order and inventory together (0.733208ms)
+
+✔ Camunda notification failure records retry state; retry does not repeat delivered messages (1.053125ms)
+
+✔ a lost job completion can retry inventory without deducting twice (0.615125ms)
+
+✔ follow-up worker polls the existing payment job names and validates configuration (0.455416ms)
+
+✔ HTTP notification retries keep the same idempotency key after a lost acknowledgement (14.631042ms)
+
+✔ a repeated payment does not roll back a producer that has already fulfilled its order (0.3575ms)
+
+✔ exhausted notification retries leave a visible failure without undoing payment or stock (0.374125ms)
+
+✔ a success signal for an already-cancelled order requires reconciliation (0.181875ms)
+
+✔ payment request and duplicate request charge the saved amount only once (24.480625ms)
+
+✔ one payment submission creates one stable attempt across repeated jobs (1.006125ms)
+
+✔ outage reconciliation keeps the attempt and cannot cancel an unresolved payment (6.794458ms)
+
+✔ a different submission cannot start another charge while the first attempt is active (0.805916ms)
+
+✔ decline permits a new attempt; retry limit is recorded and cancellation updates every order (6.2705ms)
+
+✔ card validation calls the external component and correlates its invalid result (1.735792ms)
+
+✔ provider rejects changed amounts and a second approved attempt for an already-paid order (0.582583ms)
+
+✔ a temporary HTTP connection failure stays unknown and later reuses the same attempt (4.066917ms)
+
+✔ an older unknown reply cannot overwrite a final success returned by a concurrent query (32.882125ms)
+
+✔ mismatched provider results fail instead of confirming the wrong order (1.847833ms)
+
+✔ handoff starts a process once and reuses its saved instance key (0.613625ms)
+
+✔ handoff recovers a lost creation reply by finding the business ID instead of creating again (0.172834ms)
+
+✔ an explicitly rejected start can be corrected and retried (0.141875ms)
+
+✔ permanent integration errors create a visible incident rather than silently continuing (0.398958ms)
+
+✔ integrated worker configuration requires shared storage and validates payment timing (0.235875ms)
+
+✔ a valid single-producer basket can continue (0.799833ms)
+
+✔ a valid multi-producer basket can continue (0.100667ms)
+
+✔ requesting exactly the available stock is allowed (0.133292ms)
+
+✔ one short-stock item blocks the whole multi-producer basket (0.139917ms)
+
+✔ zero stock blocks checkout even when the availability flag is true (0.10825ms)
+
+✔ an unavailable product blocks checkout even when it has stock (0.820208ms)
+
+✔ a product missing from the catalogue is rejected (0.270083ms)
+
+✔ a product cannot be ordered under the wrong producer (0.160167ms)
+
+✔ two producers can have different stock for the same local product ID (0.159875ms)
+
+✔ repeated basket lines cannot bypass the stock limit (0.183458ms)
+
+✔ repeated basket lines are accepted when their total fits (0.135916ms)
+
+✔ invalid basket quantity is blocked: 0 (0.110125ms)
+
+✔ invalid basket quantity is blocked: -1 (0.107083ms)
+
+✔ invalid basket quantity is blocked: 1.5 (0.106625ms)
+
+✔ invalid basket quantity is blocked: 2 (0.070417ms)
+
+✔ invalid basket quantity is blocked: null (0.065041ms)
+
+✔ invalid basket quantity is blocked: NaN (0.066792ms)
+
+✔ invalid basket quantity is blocked: Infinity (0.058208ms)
+
+✔ invalid basket quantity is blocked: 9007199254740992 (0.069917ms)
+
+✔ a combined quantity outside the safe integer range is rejected (0.105209ms)
+
+✔ missing, malformed or empty basket is blocked: undefined (0.122417ms)
+
+✔ missing, malformed or empty basket is blocked: null (0.067625ms)
+
+✔ missing, malformed or empty basket is blocked: [] (0.060583ms)
+
+✔ missing, malformed or empty basket is blocked: {} (0.054709ms)
+
+✔ missing, malformed or empty basket is blocked: {"items":null} (0.060083ms)
+
+✔ missing, malformed or empty basket is blocked: {"items":[]} (0.060167ms)
+
+✔ malformed items and missing IDs are rejected without throwing (0.113291ms)
+
+✔ invalid stock data blocks checkout: -1 (0.085667ms)
+
+✔ invalid stock data blocks checkout: 1.5 (0.063417ms)
+
+✔ invalid stock data blocks checkout: 3 (0.059084ms)
+
+✔ invalid stock data blocks checkout: NaN (0.064083ms)
+
+✔ invalid stock data blocks checkout: Infinity (0.062791ms)
+
+✔ missing or string availability flags are not treated as true (0.158083ms)
+
+✔ missing or ambiguous catalogue data never allows checkout (0.107917ms)
+
+✔ all unavailable or short-stock items are reported (0.105458ms)
+
+✔ amending an invalid basket and checking again allows it to continue (0.084375ms)
+
+✔ validation does not modify or deduct stock, including on repeated calls (0.224625ms)
+
+✔ process variables contain a serialisable stockValidation result (0.236042ms)
+
+✔ the CLI prints the result and distinguishes allowed, blocked and unreadable inputs (88.459792ms)
+
+✔ worker completes a valid basket using the exact REST job contract and bearer token (25.360791ms)
+
+✔ short stock completes with a rejection rather than throwing a technical BPMN error (8.098583ms)
+
+✔ a customer products variable cannot override trusted stock (8.833291ms)
+
+✔ every check reloads stock and a changed basket can pass after amendment (8.529ms)
+
+✔ invalid JSON takes the stock recovery path and clears an earlier success (4.14975ms)
+
+✔ wrong structure takes the stock recovery path and clears an earlier success (3.837667ms)
+
+✔ invalid quantities takes the stock recovery path and clears an earlier success (2.435584ms)
+
+✔ duplicate records takes the stock recovery path and clears an earlier success (2.295334ms)
+
+✔ a missing catalogue takes recovery even with a malformed basket (2.368042ms)
+
+✔ HTTP stock source reloads, authenticates and rejects an outage (2.106ms)
+
+✔ HTTP stock source has a bounded timeout and does not follow redirects (32.824875ms)
+
+✔ activation fetches only basket, recovers from 503 and stops after the active job (5.388333ms)
+
+✔ completion HTTP 404 is never mistaken for a stock-source error (1.428333ms)
+
+✔ completion HTTP 409 is never mistaken for a stock-source error (1.83ms)
+
+✔ completion HTTP 500 is never mistaken for a stock-source error (1.043042ms)
+
+✔ stopping aborts an outstanding activation request promptly (1.119792ms)
+
+✔ configuration rejects conflicting sources, unsafe URLs and impossible time budgets (0.230209ms)
+
+ℹ tests 185
+
+ℹ suites 0
+
+ℹ pass 185
+
+ℹ fail 0
+
+ℹ cancelled 0
+
+ℹ skipped 0
+
+ℹ todo 0
+
+ℹ duration_ms 264.539041

@@ -1,0 +1,100 @@
+{
+  "issue": 51,
+  "relatedPullRequest": 61,
+  "testedBaseCommit": "13be499a59bf850023ce934032063c2fd1053dc8",
+  "localAutomatedTests": {
+    "node": "24.22.3",
+    "passed": 185,
+    "failed": 0,
+    "evidence": "automated-tests-local.tap"
+  },
+  "userMacAutomatedTests": {
+    "node": "26.13.1",
+    "passed": 185,
+    "failed": 0,
+    "evidence": "automated-tests-mac.txt"
+  },
+  "userMacCamundaCheck": {
+    "completedAt": "2026-11-29T21:25:33.744Z",
+    "passedScenarios": 11,
+    "failedScenarios": 0,
+    "matchingSourceHashes": 16,
+    "report": "../issue-51-shared-camunda-results.json"
+  },
+  "outageAudit": {
+    "paymentAttemptId": "ATT-e9319d72b498075f6f019e5dd7d54d94",
+    "originalHttp503Retained": true,
+    "unknownThenSucceeded": true,
+    "attempts": 1,
+    "simulatedCharges": 1
+  },
+  "newRegressionTests": 9,
+  "concurrentSqliteRaceRounds": 6,
+  "historicalScreenshots": 0,
+  "newSharedRunScreenshotsSupplied": 6,
+  "teammateComparison": {
+    "kaanPr61PlusThisUpdate": "tested",
+    "ahmetIndependentPr": {
+      "pullRequest": 62,
+      "head": "e8f47f8790884566b5618c5aab78027ed1b73183",
+      "testedFile": "tests/issue-50-order-state.test.mjs",
+      "additionalTestsPassed": 4,
+      "combinedTestsPassed": 189,
+      "combinedTestsFailed": 0,
+      "scope": "Regression test file on the #61 plus #51 checkout. PR #62 also contains earlier file-based worker changes for separate review."
+    }
+  },
+  "provenance": {
+    "macOutputAttachmentSha256": "4b91b3f116aa34f2ca84d92d273a95f26018ef9189d728c141205ca62c1ecc91",
+    "engineOutputAttachmentSha256": "3d3ae7071965a042ba2e826a40557d4ffd6573e0bdb70c8a9da17788461cfb27",
+    "engineReportNote": "Extracted from user-supplied Markdown, formatting normalized; results and source hashes preserved."
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/s3-04-shared-tests-passed.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.46.34.png",
+      "sha256": "e0ac86b4d067d2456c285bd577cc8b4cc3b01dffc8f7d5e4e51244c2a3e13067"
+    },
+    {
+      "file": "screenshots/s3-04-shared-camunda-passed.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.46.56.png",
+      "sha256": "0bdd02dc861bfd4601d3ebf1a8296025abe8391e47100be9300379450aa13078"
+    },
+    {
+      "file": "screenshots/s3-04-shared-outage-error.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.49.00.png",
+      "sha256": "274b8ef15e194d7ed1ba19a9cc677a7860bb8b02c5811e505037d61021ee85e3"
+    },
+    {
+      "file": "screenshots/s3-04-shared-outage-recovered.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.49.23.png",
+      "sha256": "9ed112ef8a9be87a3d000a90932ea0dc71eaeae334e1e7ef6e1fb0ced0f495c3"
+    },
+    {
+      "file": "screenshots/s3-04-shared-operate-retry.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.57.22.png",
+      "sha256": "99fabfe63c020a348088b72b8dfde3c0210a901d1c3321eca73c44a1d729012a",
+      "scenario": "decline-then-retry",
+      "marketplaceInstance": "2251799814129681",
+      "orderStatus": "confirmed",
+      "paymentStatus": "succeeded"
+    },
+    {
+      "file": "screenshots/s3-04-shared-operate-outage.png",
+      "uploadedFilename": "Screenshot 2026-11-29 at 21.58.30.png",
+      "sha256": "e49d75e9654d0457d1fbe2c6a51f367e3835763771d9ad0b010f027f1f7770dd",
+      "scenario": "outage-and-worker-restart",
+      "marketplaceInstance": "2251799814130691",
+      "orderStatus": "confirmed",
+      "paymentStatus": "succeeded"
+    }
+  ],
+  "screenshotProvenanceNote": "The original PNGs are copied unchanged. The test summary is a later automated test rerun. The Camunda summary and audit screenshots display the saved 2026-11-29T21:25:33.744Z report. The Operate screenshots show two completed marketplace instances identified by that report.",
+  "laterMacTestScreenshot": {
+    "passed": 185,
+    "failed": 0,
+    "durationMs": 255.457083,
+    "evidence": "screenshots/s3-04-shared-tests-passed.png"
+  },
+  "operateScreenshots": 2
+}
