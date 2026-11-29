@@ -1,0 +1,28 @@
+User-supplied Mac Camunda-check console output.
+Extracted from Pasted markdown(2).md; the following JSON is saved separately.
+
+PASS success-with-amendment
+
+PASS decline-then-retry
+
+PASS decline-then-cancel
+
+PASS outage-and-worker-restart
+
+b-producer: failed (PRODUCER_NOTIFICATION_FAILED)
+
+PASS notification-recovery
+
+b-notify-card-check-failed: completed
+
+PASS invalid-card-then-retry
+
+PASS checkout-cancel
+
+PASS retry-limit
+
+PASS amendment-cancel
+
+PASS arrangement-cancel
+
+PASS changed-stock-before-order

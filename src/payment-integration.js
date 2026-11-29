@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { calculateCommission } from './calculate-commission.mjs';
+import { appendPaymentAudit } from './payment-audit.js';
 
 export const INTEGRATION_JOB_TYPES = ['handoff-payment', 'c-submit', 'c-cancel', 'b-request-card-validation',
   'b-notify-card-check-failed', 'b-attempt', 'b-request', 'b-query', 'b-record', 'b-commission',
@@ -62,7 +63,7 @@ export async function startPaymentProcess({ order, variables, processDefinitionI
   fail('PAYMENT_HANDOFF_UNCERTAIN', 'The payment process start is uncertain. Inspect the business ID and handoff record before retrying creation.');
 }
 
-function createAttempt(variables, { store, maxAttempts }) {
+function createAttempt(variables, { store, maxAttempts, now }) {
   const { orderId, paymentSubmissionId } = variables;
   if (!isId(paymentSubmissionId)) fail('PAYMENT_SUBMISSION_MISSING', 'Payment details need a stable submission ID.');
   return store.transaction((tx) => {
@@ -82,6 +83,7 @@ function createAttempt(variables, { store, maxAttempts }) {
       testScenario: submission.testScenario, paymentStatus: 'pending', paymentReference: null, paymentProvider: 'simulated' };
     tx.put(`integration-attempt:${paymentAttemptId}`, value);
     tx.put(`order-attempts:${orderId}`, [...counter, paymentAttemptId]);
+    appendPaymentAudit(tx, value, { action: 'attempt_created', requestId: paymentSubmissionId, now });
     return { paymentAttemptId, paymentStatus: 'pending', paymentReference: null,
       paymentAttemptsRemaining: maxAttempts - counter.length - 1 };
   });
@@ -89,7 +91,8 @@ function createAttempt(variables, { store, maxAttempts }) {
 
 export function createIntegrationHandlers({ client, store, sandboxUrl = 'http://127.0.0.1:8091',
   customerProcessId = 'Process_1hsv8ih', marketplaceProcessId = 'Process_1esmub3',
-  maxAttempts = 3, paymentWaitDuration = 'PT30S', messagePrefix = '', timeoutMs = 5000 }) {
+  maxAttempts = 3, paymentWaitDuration = 'PT30S', messagePrefix = '', timeoutMs = 5000,
+  now = () => new Date() }) {
   const endpoint = new URL(sandboxUrl);
   if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password) throw new Error('Use an HTTP(S) sandbox base URL without credentials.');
   if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1) throw new Error('maxAttempts must be positive.');
@@ -110,41 +113,71 @@ export function createIntegrationHandlers({ client, store, sandboxUrl = 'http://
     if (!record || record.orderId !== v.orderId) fail('PAYMENT_ATTEMPT_MISSING', 'No saved payment attempt matches this order.');
     return record;
   };
-  const resolvePayment = async (v, query) => {
+  const resolvePayment = async (v, query, requestId) => {
     const record = attemptFor(v);
-    if (['succeeded', 'declined'].includes(record.paymentStatus)) return outcome(record);
+    const operation = query ? 'query' : 'submit';
+    const audit = (value, action, extra = {}) => store.transaction((tx) => appendPaymentAudit(tx, value,
+      { action, requestId, operation, now, ...extra }));
+    if (['succeeded', 'declined'].includes(record.paymentStatus)) {
+      audit(record, 'saved_result_reused');
+      return outcome(record);
+    }
+    audit(record, 'provider_call_started');
     const input = { orderId: record.orderId, paymentAttemptId: record.paymentAttemptId,
       amountInPence: record.amountInPence, testScenario: record.testScenario };
-    let response;
+    let response, requestError;
     try {
       response = await request(query ? `/payments/${encodeURIComponent(record.paymentAttemptId)}` : '/payments', query ? undefined : input);
-      if (query && response.status === 404) response = await request('/payments', input);
+      if (query && response.status === 404) {
+        audit(record, 'missing_attempt_resubmitted', { httpStatus: 404 });
+        response = await request('/payments', input);
+      }
     } catch (error) {
-      if (error instanceof IntegrationError) throw error;
-      response = { status: 503 };
+      if (error instanceof IntegrationError) {
+        audit(record, 'provider_call_rejected', { error: { code: error.code, message: error.message } });
+        throw error;
+      }
+      requestError = { code: 'SANDBOX_CONNECTION_ERROR', message: error.message || 'Sandbox connection failed.',
+        name: error.name || 'Error', ...(typeof error.cause?.code === 'string' ? { causeCode: error.cause.code } : {}) };
+      // A transport failure has no HTTP response/status to report.
+      response = {};
+    }
+    if (response.status !== 200 && !requestError) {
+      requestError = { code: `SANDBOX_HTTP_${response.status}`, message: `Sandbox returned HTTP ${response.status}.` };
     }
     let value = { ...record, paymentStatus: 'unknown', paymentReference: null };
     if (response.status === 200) {
       const result = response.body;
-      if (result.orderId !== record.orderId || result.paymentAttemptId !== record.paymentAttemptId
+      if (!result || result.orderId !== record.orderId || result.paymentAttemptId !== record.paymentAttemptId
           || result.amountInPence !== record.amountInPence || result.paymentProvider !== 'simulated'
           || !['succeeded', 'declined', 'unknown'].includes(result.paymentStatus)
           || (result.paymentStatus === 'succeeded' && !isId(result.paymentReference))) {
-        fail('PAYMENT_RESULT_MISMATCH', 'The sandbox result does not match the saved order and attempt.');
+        const message = 'The sandbox result does not match the saved order and attempt.';
+        audit(record, 'provider_result_rejected', { httpStatus: response.status,
+          error: { code: 'PAYMENT_RESULT_MISMATCH', message } });
+        fail('PAYMENT_RESULT_MISMATCH', message);
       }
       value = { ...record, ...result };
     }
-    return store.transaction((tx) => {
+    const resolved = store.transaction((tx) => {
       const current = tx.get(`integration-attempt:${record.paymentAttemptId}`);
       if (['succeeded', 'declined'].includes(current.paymentStatus)) {
         if (value.paymentStatus !== 'unknown' && value.paymentStatus !== current.paymentStatus) {
-          fail('PAYMENT_RESULT_CONFLICT', 'A final payment result cannot change to a different outcome.');
+          appendPaymentAudit(tx, current, { action: 'provider_result_conflict', requestId, operation, now,
+            error: { code: 'PAYMENT_RESULT_CONFLICT', message: 'A final payment result cannot change to a different outcome.' } });
+          return { conflict: true };
         }
-        return outcome(current);
+        appendPaymentAudit(tx, current, { action: 'late_result_ignored', requestId, operation, now,
+          fromStatus: value.paymentStatus, ...(requestError ? { error: requestError } : {}), httpStatus: response.status });
+        return { result: outcome(current) };
       }
       tx.put(`integration-attempt:${record.paymentAttemptId}`, value);
-      return outcome(value);
+      appendPaymentAudit(tx, value, { action: 'provider_result_recorded', requestId, operation, now,
+        fromStatus: current.paymentStatus, httpStatus: response.status, ...(requestError ? { error: requestError } : {}) });
+      return { result: outcome(value) };
     });
+    if (resolved.conflict) fail('PAYMENT_RESULT_CONFLICT', 'A final payment result cannot change to a different outcome.');
+    return resolved.result;
   };
   const customerNotice = async (name, job, variables) => {
     await publish(name, job.variables.orderId, `${job.variables.orderId}:${job.jobKey}`, variables);
@@ -184,14 +217,14 @@ export function createIntegrationHandlers({ client, store, sandboxUrl = 'http://
       return { cardCheckId };
     },
     async 'b-notify-card-check-failed'(job) { return customerNotice('CardCheckFailed', job, { cardValid: false, canRetry: true, retryPayment: false }); },
-    async 'b-attempt'(job) { return createAttempt(job.variables, { store, maxAttempts }); },
+    async 'b-attempt'(job) { return createAttempt(job.variables, { store, maxAttempts, now }); },
     async 'b-request'(job) {
-      const result = await resolvePayment(job.variables, false);
+      const result = await resolvePayment(job.variables, false, String(job.jobKey ?? ''));
       await publish('ProviderResult', result.paymentAttemptId, result.paymentAttemptId, result);
       return {};
     },
     async 'b-query'(job) {
-      const result = await resolvePayment(job.variables, true);
+      const result = await resolvePayment(job.variables, true, String(job.jobKey ?? ''));
       await publish('StatusResult', result.paymentAttemptId, job.jobKey, result);
       return {};
     },
