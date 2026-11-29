@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "Your order has been confirmed.",
+      "text": "Your order is confirmed.\n\nOrder: **{{orderId}}**\n\nPaid: **GBP {{amountInPounds}}**",
       "type": "text",
       "layout": {
         "row": "Row_1fnw3hg",

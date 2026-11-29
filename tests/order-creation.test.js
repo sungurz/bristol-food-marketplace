@@ -306,8 +306,8 @@ test('changing a returned order does not change the saved one', async () => {
 
 test('the default IDs are unique', async () => {
   const store = createMemoryStore();
-  const a = await createMarketplaceOrder(checkout({ checkoutId: 'x' }), { store });
-  const b = await createMarketplaceOrder(checkout({ checkoutId: 'y' }), { store });
+  const a = await createMarketplaceOrder(checkout({ checkoutId: 'x' }), { store, now: () => NOW });
+  const b = await createMarketplaceOrder(checkout({ checkoutId: 'y' }), { store, now: () => NOW });
   assert.match(a.orderId, /^ORD-/);
   assert.notEqual(a.orderId, b.orderId);
 });

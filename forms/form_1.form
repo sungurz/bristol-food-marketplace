@@ -1,6 +1,11 @@
 {
   "components": [
     {
+      "id": "Text_PaymentRetry",
+      "type": "text",
+      "text": "The payment was not completed. You can try again while attempts remain, or cancel. Attempts remaining: {{paymentAttemptsRemaining}}."
+    },
+    {
       "label": "Retry payment",
       "type": "checkbox",
       "layout": {
@@ -9,7 +14,8 @@
       },
       "id": "Field_1fv2vh5",
       "key": "retryPayment",
-      "description": "Check to retry. Leave unchecked to cancel."
+      "description": "Check to retry. Leave unchecked to cancel.",
+      "readonly": "= canRetry = false"
     }
   ],
   "type": "default",

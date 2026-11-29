@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-29",
+  "status": "Local working implementation; not pushed or submitted",
+  "baseCommit": "cc29c7a83437935726ec4c53df7a3386ad85b40e",
+  "branch": "sprint-3/stock-and-payment-follow-up",
+  "nodeVersion": "24.22.3",
+  "camundaVersion": "8.10.9",
+  "automatedTests": {
+    "total": 175,
+    "passed": 175,
+    "failed": 0
+  },
+  "integratedRuns": {
+    "date": "2026-11-29T15:40:17.724Z",
+    "scope": "Both actual operational models, seven deployed Forms, real worker polling and an HTTP simulated external service. No service tasks manually completed.",
+    "timerSetting": "PT1S for isolated integration checks; normal default PT30S",
+    "results": [
+      {
+        "scenario": "success-with-amendment",
+        "passed": true,
+        "orderId": "ORD-d64d8d7f-cac2-4fcd-9741-5692d74a7b88",
+        "checkoutInstance": "2251799813702584",
+        "customerInstance": "2251799813702863",
+        "marketplaceInstance": "2251799813702843",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "decline-then-retry",
+        "passed": true,
+        "orderId": "ORD-7e7364d2-0347-482c-be38-e6a4267cc947",
+        "checkoutInstance": "2251799813703166",
+        "customerInstance": "2251799813703350",
+        "marketplaceInstance": "2251799813703330",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 2,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "decline-then-cancel",
+        "passed": true,
+        "orderStatus": "cancelled",
+        "paymentAttempts": 1,
+        "simulatedCharges": 0,
+        "stockUnchanged": true
+      },
+      {
+        "scenario": "outage-and-worker-restart",
+        "passed": true,
+        "orderId": "ORD-3d63c2df-76a6-422e-ab3c-a8308aa4f2ff",
+        "checkoutInstance": "2251799813704261",
+        "customerInstance": "2251799813704444",
+        "marketplaceInstance": "2251799813704424",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "notification-recovery",
+        "passed": true,
+        "orderId": "ORD-f0f911b1-63e9-4591-819e-8c9f4bda099e",
+        "checkoutInstance": "2251799813704993",
+        "customerInstance": "2251799813705177",
+        "marketplaceInstance": "2251799813705157",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "invalid-card-then-retry",
+        "passed": true,
+        "orderId": "ORD-6b04389f-7583-45bb-80c2-e280cf056bcf",
+        "checkoutInstance": "2251799813705566",
+        "customerInstance": "2251799813705758",
+        "marketplaceInstance": "2251799813705738",
+        "amountInPence": 1600,
+        "commissionInPence": 80,
+        "attempts": 1,
+        "simulatedCharges": 1,
+        "producerNotifications": 2,
+        "stockRemaining": [
+          1,
+          3
+        ]
+      },
+      {
+        "scenario": "checkout-cancel",
+        "passed": true,
+        "orders": 0,
+        "paymentProcesses": 0
+      },
+      {
+        "scenario": "retry-limit",
+        "passed": true,
+        "orderStatus": "cancelled",
+        "paymentAttempts": 3,
+        "simulatedCharges": 0,
+        "stockUnchanged": true
+      }
+    ],
+    "sourceFiles": {
+      "Diagrams/Customer checkout and order preparation.bpmn": "4d0fc8fe6580cf4e404aeef0dee6851ab1db22678f2308eee6b020b6d7f9d8c3",
+      "Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn": "062a3fd2139b5069b5899b39b3b6ae94bbad8740ec8b85e709623f1ee5dec65c",
+      "forms/brfn-checkout-amend.form": "e7ee567fd1ea1557c2f1786b38b9d68cc5f8aa88168b414c988b8a8d4d5844b1",
+      "forms/brfn-checkout-fulfilment.form": "ba8d53da91332e70e464445d738684ad268399963d778c310b29ee48848a7998",
+      "forms/brfn-checkout-review.form": "4edd046f754f418ff424ef2b32cb242828ee086eedb28471a11048eb30282ccd",
+      "forms/brfn-checkout-stock-recovery.form": "ae18e74d3209163d78047f339e163daa7e4fd1c61a0d798721674996c33b309f",
+      "forms/form_1.form": "32daba1b64a493ec297c48bd5310690561670742fe80d13abd9efe32a0316b8c",
+      "forms/form_2.form": "a7fcde37cb537f29b539f90a91a851139e78a3c66933efb555933a350cabdf43",
+      "forms/form_3.form": "fc2da0f5e9bfb9eddc144843b3a4996d92c553351e5a865cc428cf2e6d4663d8",
+      "src/payment-integration.js": "9ecfc3015172f960ff11c7794c7c87b1dd0179b5903e9dd8893964b55eea6844",
+      "src/camunda-marketplace-worker.js": "39793856a650afe6a26516e1a2940510fbb8ea5bf2c12fe7bbeee1ca2bc70cb1",
+      "src/sandbox-service.js": "15ff7be1ba44c412a996e8a09be580affd1d103e4b422f1a4901567535ce0d64",
+      "src/payment-follow-up.js": "ddc05c0643799d3fdd91d929e0b41231e2e0fc3fa2031159d88145416a9a9a85",
+      "src/camunda-follow-up-worker.js": "5dd9319c85f59f804fc19d428412b357a7916add2188bef95e7a0229bcd98fb8",
+      "scripts/check-integrated-camunda.js": "a5e6752b20ea0ccceb9cb6c8e4b046d7aa9f7ba716d00300115ec6ab39322143"
+    }
+  },
+  "separateCliRun": {
+    "passed": true,
+    "scope": "Separate service and worker CLI processes, normal deployed process IDs, start-checkout CLI, real user-task completions and automatic service tasks",
+    "checkoutId": "CHK-da28b7b1-7064-4e4a-a202-ccd4c7312834",
+    "orderId": "ORD-be96303a-eff7-4c38-ab73-b738a323ee90",
+    "instances": [
+      "2251799813700216",
+      "2251799813700421",
+      "2251799813700401"
+    ],
+    "amountInPence": 1600,
+    "stockRemaining": [
+      1,
+      3
+    ],
+    "simulatedCharges": 1,
+    "notifications": 2
+  },
+  "paymentForms": {
+    "retryReadOnlyAtLimit": true,
+    "retryEnabledWithAttempts": true,
+    "confirmationShowsOrderAndAmount": true,
+    "paymentFieldsValidate": true,
+    "warnings": []
+  },
+  "diagramImportWarnings": []
+}

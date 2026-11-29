@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-29",
+  "status": "Local working changes; not pushed or submitted",
+  "baseCommit": "cc29c7a83437935726ec4c53df7a3386ad85b40e",
+  "branch": "sprint-3/stock-and-payment-follow-up",
+  "nodeVersion": "24.22.3",
+  "camundaVersion": "8.10.9",
+  "automatedTests": {
+    "total": 160,
+    "passed": 160,
+    "failed": 0
+  },
+  "formInterface": {
+    "quantityChanged": true,
+    "producerRemoved": true,
+    "errorsDisplayed": true,
+    "formErrors": {}
+  },
+  "engineChecks": {
+    "date": "2026-11-29T15:04:24.598Z",
+    "camundaUrl": "http://localhost:8080/v2",
+    "results": [
+      {
+        "scenario": "Unavailable stock amended and revalidated through the real checkout to payment handoff",
+        "passed": true
+      },
+      {
+        "scenario": "Multi-producer payment follow-up and repeated success signal",
+        "passed": true,
+        "processInstanceKey": "2251799813688263",
+        "stockRemaining": [
+          1,
+          3
+        ],
+        "uniqueNotifications": 2
+      },
+      {
+        "scenario": "Stock changes after review; no order created until unavailable producer is removed and all checks repeat",
+        "passed": true
+      },
+      {
+        "scenario": "Notification outage follows actual Camunda retry without repeating inventory deduction",
+        "passed": true
+      },
+      {
+        "scenario": "Broken trusted stock at recheck reaches recovery/cancel; no order or payment",
+        "passed": true
+      },
+      {
+        "scenario": "Declined outcome cannot enter successful-payment follow-up",
+        "passed": true
+      }
+    ],
+    "sourceFiles": {
+      "src/workflow-store.js": "26f22e2d846f7b481decd48fa59a9fa6f748d04f7d11e60597e9dd0f2567186e",
+      "src/payment-follow-up.js": "8065d7c2f7b5919e1f2c8eed6f367d34b202c549fdf63d94a734c92c331d13bd",
+      "src/camunda-follow-up-worker.js": "f77e5a6669254b4d0a5520abbe55f280ede8ec45a6ca5a88351c2b489d6091b4",
+      "src/producer-notifications.js": "684b8c14fd5245484e7806b4ef6cfcde4cc83d283a6b55f531584902057186b4",
+      "src/camunda-stock-worker.js": "2d41a21c8700514bc90a2cd637bf29e059ee4159fce17331db6163f6afdca53e",
+      "src/stock-source.js": "0661a2cf6884dcc4cd754bf9ebb9b9750b9573c8894211c38a7876496c41cbd9",
+      "scripts/check-sprint3-camunda.js": "e7c1ad8b7619bb55f8b75ee7863f5485ba2fc03c83894d65f56e803e85bd15ba"
+    },
+    "checkoutSha256": "4d0fc8fe6580cf4e404aeef0dee6851ab1db22678f2308eee6b020b6d7f9d8c3",
+    "scope": "Real checkout routing through payment handoff; scoped Camunda follow-up fixture with controlled simulated payment results. Complete team payment integration is a separate check."
+  }
+}

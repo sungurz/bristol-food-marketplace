@@ -10,7 +10,7 @@ Models used:
 - i\* SD model: `Diagrams/iStar-models/iStar-strategic-dependency-model` (#27)
 - i\* SR model: strategic rationale model in `Diagrams/iStar-models/`
 - Strategic BPMN: `Diagrams/Merged BPMN.bpmn`
-- Functionality A, checkout: `Diagrams/Checkout diagram.bpmn` (#29)
+- Functionality A, checkout: `Diagrams/Customer checkout and order preparation.bpmn` (#29)
 - Functionality B, payment: `Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn` (#30)
 - Checkout forms: `forms/` (#33)
 

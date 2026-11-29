@@ -20,7 +20,7 @@
     <bpmn:messageFlow id="MessageFlow_ReturnCardCheck" name="Card validation result" sourceRef="Participant_CardValidationService" targetRef="Activity_ReceiveCardValidation" messageRef="Message_CardValidationResult"/>
     <bpmn:messageFlow id="MessageFlow_CardCheckFailed" name="Card check failed" sourceRef="Activity_NotifyCardCheckFailed" targetRef="Event_CardCheckFailedReceived"/>
   </bpmn:collaboration>
-  <bpmn:process id="Process_1hsv8ih" isExecutable="true">
+  <bpmn:process id="Process_1hsv8ih" isExecutable="true" name="Customer payment and confirmation">
     <bpmn:startEvent id="Event_121p2dv" name="Checkout Completed">
       <bpmn:outgoing>Flow_1b1bj6c</bpmn:outgoing>
     </bpmn:startEvent>
@@ -30,12 +30,12 @@
       <bpmn:outgoing>Flow_1oeqd50</bpmn:outgoing>
       <bpmn:outgoing>Flow_WaitForCardCheckFailure</bpmn:outgoing>
     </bpmn:eventBasedGateway>
-    <bpmn:intermediateCatchEvent id="Event_0kkmdox" name="Confirmation recieved">
+    <bpmn:intermediateCatchEvent id="Event_0kkmdox" name="Confirmation received">
       <bpmn:incoming>Flow_1ncwcsv</bpmn:incoming>
       <bpmn:outgoing>Flow_0al9ktj</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0ayldhw" messageRef="Message_10prlo2"/>
     </bpmn:intermediateCatchEvent>
-    <bpmn:intermediateCatchEvent id="Event_00a46cn" name="Decline recieved">
+    <bpmn:intermediateCatchEvent id="Event_00a46cn" name="Decline received">
       <bpmn:incoming>Flow_1oeqd50</bpmn:incoming>
       <bpmn:outgoing>Flow_0g44df1</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0tnz7lv" messageRef="Message_2onkbjc"/>
@@ -55,8 +55,8 @@
       <bpmn:documentation>The form supplies testCardToken for verification and testScenario for the sandbox payment. Use simulated data only.</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:userTask/>
-        <zeebe:formDefinition formId="Form_08p6hm6"/>
-      </bpmn:extensionElements>
+        <zeebe:formDefinition formId="Form_08p6hm6" bindingType="deployment"/>
+      <zeebe:ioMapping><zeebe:output source="= paymentMethod" target="paymentMethod"/><zeebe:output source="= testCardToken" target="testCardToken"/><zeebe:output source="= testScenario" target="testScenario"/></zeebe:ioMapping></bpmn:extensionElements>
       <bpmn:incoming>Flow_1b1bj6c</bpmn:incoming>
       <bpmn:incoming>Flow_1fxggvl</bpmn:incoming>
       <bpmn:outgoing>Flow_122phkx</bpmn:outgoing>
@@ -64,16 +64,16 @@
     <bpmn:userTask id="Activity_0kuhmxi" name="Read order confirmation">
       <bpmn:extensionElements>
         <zeebe:userTask/>
-        <zeebe:formDefinition formId="Form_0ktidhg"/>
-      </bpmn:extensionElements>
+        <zeebe:formDefinition formId="Form_0ktidhg" bindingType="deployment"/>
+      <zeebe:ioMapping><zeebe:output source="= true" target="customerConfirmationRead"/></zeebe:ioMapping></bpmn:extensionElements>
       <bpmn:incoming>Flow_0al9ktj</bpmn:incoming>
       <bpmn:outgoing>Flow_008ihiz</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="Activity_1ebiuin" name="Choose retry or cancel">
       <bpmn:extensionElements>
         <zeebe:userTask/>
-        <zeebe:formDefinition formId="Form_043mt49"/>
-      </bpmn:extensionElements>
+        <zeebe:formDefinition formId="Form_043mt49" bindingType="deployment"/>
+      <zeebe:ioMapping><zeebe:output source="= retryPayment" target="retryPayment"/></zeebe:ioMapping></bpmn:extensionElements>
       <bpmn:incoming>Flow_0g44df1</bpmn:incoming>
       <bpmn:incoming>Flow_ReviewCardCheckFailure</bpmn:incoming>
       <bpmn:outgoing>Flow_1phfajy</bpmn:outgoing>
@@ -96,7 +96,7 @@
       <bpmn:outgoing>Flow_1xqel7j</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1vazf0d" messageRef="Message_04ch7ic"/>
     </bpmn:intermediateCatchEvent>
-    <bpmn:endEvent id="Event_0vhuwql" name="Purchase cancalled">
+    <bpmn:endEvent id="Event_0vhuwql" name="Purchase cancelled">
       <bpmn:incoming>Flow_1xqel7j</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_1b1bj6c" sourceRef="Event_121p2dv" targetRef="Activity_14zjjul"/>
@@ -108,7 +108,7 @@
     <bpmn:sequenceFlow id="Flow_008ihiz" sourceRef="Activity_0kuhmxi" targetRef="Event_1kj1l8w"/>
     <bpmn:sequenceFlow id="Flow_122phkx" sourceRef="Activity_14zjjul" targetRef="Activity_0udtwg0"/>
     <bpmn:sequenceFlow id="Flow_1fxggvl" name="Retry" sourceRef="Gateway_18jynd7" targetRef="Activity_14zjjul">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=retryPayment = true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">= retryPayment = true and canRetry = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1phfajy" sourceRef="Activity_1ebiuin" targetRef="Gateway_18jynd7"/>
     <bpmn:sequenceFlow id="Flow_1o2sinu" name="Cancel" sourceRef="Gateway_18jynd7" targetRef="Activity_1g2jgee"/>
@@ -122,7 +122,7 @@
     <bpmn:sequenceFlow id="Flow_WaitForCardCheckFailure" sourceRef="Gateway_11if864" targetRef="Event_CardCheckFailedReceived"/>
     <bpmn:sequenceFlow id="Flow_ReviewCardCheckFailure" sourceRef="Event_CardCheckFailedReceived" targetRef="Activity_1ebiuin"/>
   </bpmn:process>
-  <bpmn:process id="Process_1esmub3" isExecutable="true">
+  <bpmn:process id="Process_1esmub3" isExecutable="true" name="Marketplace payment and order confirmation">
     <bpmn:startEvent id="Event_1jiy1ez" name="Order awaiting payment">
       <bpmn:outgoing>Flow_0ogv1dy</bpmn:outgoing>
     </bpmn:startEvent>
@@ -132,7 +132,7 @@
       <bpmn:outgoing>Flow_16ure60</bpmn:outgoing>
       <bpmn:outgoing>Flow_11ugg6h</bpmn:outgoing>
     </bpmn:eventBasedGateway>
-    <bpmn:intermediateCatchEvent id="Event_0qqozei" name="Cancellation recieved">
+    <bpmn:intermediateCatchEvent id="Event_0qqozei" name="Cancellation received">
       <bpmn:incoming>Flow_16ure60</bpmn:incoming>
       <bpmn:outgoing>Flow_0zmgbow</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0wtr0l0" messageRef="Message_1u1s5gv"/>
@@ -154,7 +154,7 @@
     <bpmn:endEvent id="Event_1sz3a9a" name="Purchase cancelled">
       <bpmn:incoming>Flow_02jbke2</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:intermediateCatchEvent id="Event_0p47b4f" name="Payment details recieved">
+    <bpmn:intermediateCatchEvent id="Event_0p47b4f" name="Payment details received">
       <bpmn:incoming>Flow_11ugg6h</bpmn:incoming>
       <bpmn:outgoing>Flow_0ikaqwy</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_00qtvty" messageRef="Message_3c3khud"/>
@@ -195,13 +195,13 @@
       <bpmn:incoming>Flow_1dx3avb</bpmn:incoming>
       <bpmn:outgoing>Flow_1mz257w</bpmn:outgoing>
     </bpmn:sendTask>
-    <bpmn:intermediateCatchEvent id="Event_0ox5vmr" name="Wait 30 seconds before&#10;checking again">
+    <bpmn:intermediateCatchEvent id="Event_0ox5vmr" name="Wait before checking again">
       <bpmn:incoming>Flow_0rgo0ur</bpmn:incoming>
       <bpmn:incoming>Flow_1jy7y87</bpmn:incoming>
       <bpmn:incoming>Flow_0ogbnd1</bpmn:incoming>
       <bpmn:outgoing>Flow_1sa5d53</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_155tv7a">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">= if paymentWaitDuration != null then paymentWaitDuration else "PT30S"</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
     <bpmn:sendTask id="Activity_157huwf" name="Query original attempt without charging again">
@@ -253,16 +253,16 @@
     <bpmn:endEvent id="Event_10cbpb0" name="Order confirmed and notifications sent">
       <bpmn:incoming>Flow_19awlzm</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:boundaryEvent id="Event_1m3p2n9" name="No reply after 30 seconds" attachedToRef="Activity_0rwjf9a">
+    <bpmn:boundaryEvent id="Event_1m3p2n9" name="Payment reply delayed" attachedToRef="Activity_0rwjf9a">
       <bpmn:outgoing>Flow_0ogbnd1</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_17fodh8">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">= if paymentWaitDuration != null then paymentWaitDuration else "PT30S"</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
     <bpmn:boundaryEvent id="Event_1ugf2jy" name="Still unavailable" attachedToRef="Activity_0t09w7n">
       <bpmn:outgoing>Flow_1jy7y87</bpmn:outgoing>
       <bpmn:timerEventDefinition id="TimerEventDefinition_0mteewr">
-        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT30S</bpmn:timeDuration>
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">= if paymentWaitDuration != null then paymentWaitDuration else "PT30S"</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:boundaryEvent>
     <bpmn:sequenceFlow id="Flow_0ogv1dy" sourceRef="Event_1jiy1ez" targetRef="Gateway_0mi78ir"/>
@@ -298,12 +298,12 @@
     <bpmn:sendTask id="Activity_0voyo3c" name="Send each producer its confirmed order + allocation">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="b-producer"/>
-      </bpmn:extensionElements>
+      <zeebe:ioMapping><zeebe:output source="= producerNotificationResult" target="producerNotificationResult"/></zeebe:ioMapping></bpmn:extensionElements>
       <bpmn:incoming>Flow_15jh3av</bpmn:incoming>
       <bpmn:outgoing>Flow_19awlzm</bpmn:outgoing>
       <bpmn:multiInstanceLoopCharacteristics isSequential="true">
         <bpmn:extensionElements>
-          <zeebe:loopCharacteristics inputCollection="=producerOrders" inputElement="producerOrder"/>
+          <zeebe:loopCharacteristics inputCollection="=producerOrders" inputElement="producerOrder" outputCollection="producerNotificationResults" outputElement="= producerNotificationResult"/>
         </bpmn:extensionElements>
       </bpmn:multiInstanceLoopCharacteristics>
     </bpmn:sendTask>

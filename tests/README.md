@@ -1,5 +1,11 @@
 # Stock-validation tests
 
+## Complete integration checks
+
+`node --test` now passes 175 automated tests. `node scripts/check-integrated-camunda.js` checks eight complete journeys through both operational models, seven Forms and the HTTP simulation. See the [current guide](../docs/integrated-marketplace.md).
+
+Sprint 3 adds `payment-follow-up.test.js` for confirmed orders, inventory, duplicate signals, restarts, concurrent purchases, producer-specific delivery and failed notifications. Run `node scripts/check-sprint3-camunda.js` for actual checkout routing and the scoped follow-up engine checks. See [the guide](../docs/sprint3-stock-and-follow-up.md) for scope and remaining team integration.
+
 Run `node --test` from the repository root. Tests cover single-producer and multi-producer baskets, exact stock boundaries, unavailable products, incorrect producer/product pairs, repeated lines, malformed quantities and stock data, amendment, unchanged stock, and the local JSON command.
 
 `stock-worker.test.js` also tests the worker using local HTTP servers: completion/error requests, fresh trusted stock, invalid sources, authentication headers, timeouts, retry/backoff and shutdown. All 56 component/protocol checks passed on 15 November 2026.

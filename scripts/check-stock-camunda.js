@@ -12,7 +12,7 @@ const headers = token ? { Authorization: `Bearer ${token}` } : {};
 const client = createCamundaClient({ url, token, timeoutMs: 30000 });
 const processId = `stock_worker_test_${Date.now()}`;
 
-// The job type, result condition and error code match Checkout diagram.bpmn.
+// The job type, result condition and error code match Customer checkout and order preparation.bpmn.
 // Branch markers make the engine's actual gateway/boundary routing observable.
 const fixture = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"

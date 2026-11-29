@@ -1,0 +1,8 @@
+{
+  "basket": {
+    "items": [
+      { "producerId": "farm-a", "productId": "apples", "quantity": 5 },
+      { "producerId": "farm-b", "productId": "bread", "quantity": 1 }
+    ]
+  }
+}
