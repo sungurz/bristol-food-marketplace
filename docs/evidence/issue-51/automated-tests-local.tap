@@ -1,0 +1,1121 @@
+TAP version 13
+# Subtest: calculates commission and payout for one producer
+ok 1 - calculates commission and payout for one producer
+  ---
+  duration_ms: 3.45883
+  type: 'test'
+  ...
+# Subtest: reconciles the shared two-producer example and preserves order details
+ok 2 - reconciles the shared two-producer example and preserves order details
+  ---
+  duration_ms: 0.690178
+  type: 'test'
+  ...
+# Subtest: rounds half a penny up for each producer before adding commissions
+ok 3 - rounds half a penny up for each producer before adding commissions
+  ---
+  duration_ms: 0.577245
+  type: 'test'
+  ...
+# Subtest: rounds below half a penny down and handles a zero subtotal
+ok 4 - rounds below half a penny down and handles a zero subtotal
+  ---
+  duration_ms: 0.477007
+  type: 'test'
+  ...
+# Subtest: rejects an empty or malformed producer list
+ok 5 - rejects an empty or malformed producer list
+  ---
+  duration_ms: 1.006266
+  type: 'test'
+  ...
+# Subtest: rejects blank or duplicate producer IDs
+ok 6 - rejects blank or duplicate producer IDs
+  ---
+  duration_ms: 0.480299
+  type: 'test'
+  ...
+# Subtest: rejects amounts that cannot be represented as whole pence
+ok 7 - rejects amounts that cannot be represented as whole pence
+  ---
+  duration_ms: 0.550385
+  type: 'test'
+  ...
+# Subtest: rejects a combined subtotal outside the safe integer range
+ok 8 - rejects a combined subtotal outside the safe integer range
+  ---
+  duration_ms: 0.418964
+  type: 'test'
+  ...
+# Subtest: prepares two Form rows, producer order-loop entries and the 1600p trusted quote
+ok 9 - prepares two Form rows, producer order-loop entries and the 1600p trusted quote
+  ---
+  duration_ms: 2.849065
+  type: 'test'
+  ...
+# Subtest: amended basket removes old producers, choices and quote lines
+ok 10 - amended basket removes old producers, choices and quote lines
+  ---
+  duration_ms: 0.455321
+  type: 'test'
+  ...
+# Subtest: combines repeated basket lines using only the catalogue price
+ok 11 - combines repeated basket lines using only the catalogue price
+  ---
+  duration_ms: 0.916608
+  type: 'test'
+  ...
+# Subtest: rejects missing prices, missing producer options and unsupported source values
+ok 12 - rejects missing prices, missing producer options and unsupported source values
+  ---
+  duration_ms: 0.909882
+  type: 'test'
+  ...
+# Subtest: rejects invalid quantities, huge totals, missing products and stock not approved
+ok 13 - rejects invalid quantities, huge totals, missing products and stock not approved
+  ---
+  duration_ms: 0.4606
+  type: 'test'
+  ...
+# Subtest: loads trusted producer configuration from a file
+ok 14 - loads trusted producer configuration from a file
+  ---
+  duration_ms: 30.169105
+  type: 'test'
+  ...
+# Subtest: completes the Camunda preparation job with four contracted variables
+ok 15 - completes the Camunda preparation job with four contracted variables
+  ---
+  duration_ms: 0.854994
+  type: 'test'
+  ...
+# Subtest: bad trusted inputs create an incident without completing the task
+ok 16 - bad trusted inputs create an incident without completing the task
+  ---
+  duration_ms: 0.90773
+  type: 'test'
+  ...
+# Subtest: temporary source failures use Camunda retries
+ok 17 - temporary source failures use Camunda retries
+  ---
+  duration_ms: 0.442202
+  type: 'test'
+  ...
+# Subtest: worker activates the BPMN prepare-fulfilment job type
+ok 18 - worker activates the BPMN prepare-fulfilment job type
+  ---
+  duration_ms: 0.805153
+  type: 'test'
+  ...
+# Subtest: configuration uses the project sample files by default
+ok 19 - configuration uses the project sample files by default
+  ---
+  duration_ms: 0.527283
+  type: 'test'
+  ...
+# Subtest: marketplace polling leaves capacity for task submissions and visits every job type
+ok 20 - marketplace polling leaves capacity for task submissions and visits every job type
+  ---
+  duration_ms: 36.030356
+  type: 'test'
+  ...
+# Subtest: marketplace job uses trusted product prices and completes with agreed variables
+ok 21 - marketplace job uses trusted product prices and completes with agreed variables
+  ---
+  duration_ms: 18.728243
+  type: 'test'
+  ...
+# Subtest: producer job returns local producerOrder for BPMN multi-instance collection
+ok 22 - producer job returns local producerOrder for BPMN multi-instance collection
+  ---
+  duration_ms: 2.181363
+  type: 'test'
+  ...
+# Subtest: an invalid confirmation fails the job without retrying invalid data
+ok 23 - an invalid confirmation fails the job without retrying invalid data
+  ---
+  duration_ms: 0.805711
+  type: 'test'
+  ...
+# Subtest: a temporary trusted-source failure decrements Camunda retries
+ok 24 - a temporary trusted-source failure decrements Camunda retries
+  ---
+  duration_ms: 0.820611
+  type: 'test'
+  ...
+# Subtest: a Camunda completion error can be retried without duplicating a saved order
+ok 25 - a Camunda completion error can be retried without duplicating a saved order
+  ---
+  duration_ms: 1.594233
+  type: 'test'
+  ...
+# Subtest: Camunda order jobs use the same persistent order after worker restart
+ok 26 - Camunda order jobs use the same persistent order after worker restart
+  ---
+  duration_ms: 49.501397
+  type: 'test'
+  ...
+# Subtest: worker polls both BPMN job types and requests only their expected variables
+ok 27 - worker polls both BPMN job types and requests only their expected variables
+  ---
+  duration_ms: 1.844132
+  type: 'test'
+  ...
+# Subtest: worker configuration keeps store data outside the repository by default
+ok 28 - worker configuration keeps store data outside the repository by default
+  ---
+  duration_ms: 0.619647
+  type: 'test'
+  ...
+# Subtest: demo 1: a time 24 hours away is rejected with an understandable message
+ok 29 - demo 1: a time 24 hours away is rejected with an understandable message
+  ---
+  duration_ms: 3.588356
+  type: 'test'
+  ...
+# Subtest: demo 2: times 72 hours away are accepted, so checkout continues to review
+ok 30 - demo 2: times 72 hours away are accepted, so checkout continues to review
+  ---
+  duration_ms: 1.615231
+  type: 'test'
+  ...
+# Subtest: demo 3: delivery is rejected for a producer that only offers collection
+ok 31 - demo 3: delivery is rejected for a producer that only offers collection
+  ---
+  duration_ms: 0.724858
+  type: 'test'
+  ...
+# Subtest: exactly 48 hours is accepted; one minute less is rejected
+ok 32 - exactly 48 hours is accepted; one minute less is rejected
+  ---
+  duration_ms: 0.604505
+  type: 'test'
+  ...
+# Subtest: accepts the Form time format with or without seconds and with an offset
+ok 33 - accepts the Form time format with or without seconds and with an offset
+  ---
+  duration_ms: 0.864925
+  type: 'test'
+  ...
+# Subtest: missing or unreadable choices are explained per producer
+ok 34 - missing or unreadable choices are explained per producer
+  ---
+  duration_ms: 0.600233
+  type: 'test'
+  ...
+# Subtest: every producer needs exactly one choice, and only producers in the order are allowed
+ok 35 - every producer needs exactly one choice, and only producers in the order are allowed
+  ---
+  duration_ms: 0.67444
+  type: 'test'
+  ...
+# Subtest: missing or invalid trusted options are contract errors, not customer errors
+ok 36 - missing or invalid trusted options are contract errors, not customer errors
+  ---
+  duration_ms: 1.217876
+  type: 'test'
+  ...
+# Subtest: worker completes the job with the result, using the server clock
+ok 37 - worker completes the job with the result, using the server clock
+  ---
+  duration_ms: 2.103042
+  type: 'test'
+  ...
+# Subtest: worker raises an incident (no retries) when trusted options are missing
+ok 38 - worker raises an incident (no retries) when trusted options are missing
+  ---
+  duration_ms: 0.65385
+  type: 'test'
+  ...
+# Subtest: worker loop activates the right job type and fetches only the variables it needs
+ok 39 - worker loop activates the right job type and fetches only the variables it needs
+  ---
+  duration_ms: 0.94699
+  type: 'test'
+  ...
+# Subtest: configuration has safe defaults and rejects impossible timeouts
+ok 40 - configuration has safe defaults and rejects impossible timeouts
+  ---
+  duration_ms: 0.789293
+  type: 'test'
+  ...
+# Subtest: single-producer order is created awaiting payment with a trusted total
+ok 41 - single-producer order is created awaiting payment with a trusted total
+  ---
+  duration_ms: 18.630394
+  type: 'test'
+  ...
+# Subtest: multi-producer order matches the shared sample data
+ok 42 - multi-producer order matches the shared sample data
+  ---
+  duration_ms: 20.420238
+  type: 'test'
+  ...
+# Subtest: producer orders feed the existing commission calculation
+ok 43 - producer orders feed the existing commission calculation
+  ---
+  duration_ms: 1.693389
+  type: 'test'
+  ...
+# Subtest: repeated basket lines are combined into one item
+ok 44 - repeated basket lines are combined into one item
+  ---
+  duration_ms: 2.648887
+  type: 'test'
+  ...
+# Subtest: prices come from the catalogue, not from the basket
+ok 45 - prices come from the catalogue, not from the basket
+  ---
+  duration_ms: 1.294479
+  type: 'test'
+  ...
+# Subtest: an order is refused if prices changed since the customer saw the quote
+ok 46 - an order is refused if prices changed since the customer saw the quote
+  ---
+  duration_ms: 2.375535
+  type: 'test'
+  ...
+# Subtest: an order is refused if quote lines differ despite an unchanged total
+ok 47 - an order is refused if quote lines differ despite an unchanged total
+  ---
+  duration_ms: 0.823892
+  type: 'test'
+  ...
+# Subtest: a retried order task returns the same order instead of a duplicate
+ok 48 - a retried order task returns the same order instead of a duplicate
+  ---
+  duration_ms: 3.606518
+  type: 'test'
+  ...
+# Subtest: a retry rejects a changed basket instead of silently reusing the existing order
+ok 49 - a retry rejects a changed basket instead of silently reusing the existing order
+  ---
+  duration_ms: 1.873416
+  type: 'test'
+  ...
+# Subtest: a retry rejects changed fulfilment choices, customer or confirmed quote
+ok 50 - a retry rejects changed fulfilment choices, customer or confirmed quote
+  ---
+  duration_ms: 1.841045
+  type: 'test'
+  ...
+# Subtest: a retry accepts the same confirmed items and selections in a different order
+ok 51 - a retry accepts the same confirmed items and selections in a different order
+  ---
+  duration_ms: 0.770663
+  type: 'test'
+  ...
+# Subtest: a retried producer-order task returns the same producer order
+ok 52 - a retried producer-order task returns the same producer order
+  ---
+  duration_ms: 0.809487
+  type: 'test'
+  ...
+# Subtest: parallel producer-order tasks, including a duplicate, create one order per producer
+ok 53 - parallel producer-order tasks, including a duplicate, create one order per producer
+  ---
+  duration_ms: 1.334658
+  type: 'test'
+  ...
+# Subtest: parallel runs of the same order task create one order
+ok 54 - parallel runs of the same order task create one order
+  ---
+  duration_ms: 0.928573
+  type: 'test'
+  ...
+# Subtest: parallel conflicting confirmations do not both succeed
+ok 55 - parallel conflicting confirmations do not both succeed
+  ---
+  duration_ms: 1.094575
+  type: 'test'
+  ...
+# Subtest: a retry repairs an order whose second save failed, so producer orders find their parent
+ok 56 - a retry repairs an order whose second save failed, so producer orders find their parent
+  ---
+  duration_ms: 1.181561
+  type: 'test'
+  ...
+# Subtest: different checkouts create different orders
+ok 57 - different checkouts create different orders
+  ---
+  duration_ms: 1.709784
+  type: 'test'
+  ...
+# Subtest: changing a returned order does not change the saved one
+ok 58 - changing a returned order does not change the saved one
+  ---
+  duration_ms: 1.015168
+  type: 'test'
+  ...
+# Subtest: the default IDs are unique
+ok 59 - the default IDs are unique
+  ---
+  duration_ms: 4.493534
+  type: 'test'
+  ...
+# Subtest: invalid input is rejected with a clear code and nothing is saved
+    # Subtest: missing checkoutId
+    ok 1 - missing checkoutId
+      ---
+      duration_ms: 0.424581
+      type: 'test'
+      ...
+    # Subtest: missing customerId
+    ok 2 - missing customerId
+      ---
+      duration_ms: 0.570743
+      type: 'test'
+      ...
+    # Subtest: empty basket
+    ok 3 - empty basket
+      ---
+      duration_ms: 0.423386
+      type: 'test'
+      ...
+    # Subtest: missing product data
+    ok 4 - missing product data
+      ---
+      duration_ms: 0.175395
+      type: 'test'
+      ...
+    # Subtest: item without producer
+    ok 5 - item without producer
+      ---
+      duration_ms: 0.145988
+      type: 'test'
+      ...
+    # Subtest: zero quantity
+    ok 6 - zero quantity
+      ---
+      duration_ms: 0.164817
+      type: 'test'
+      ...
+    # Subtest: fractional quantity
+    ok 7 - fractional quantity
+      ---
+      duration_ms: 0.231221
+      type: 'test'
+      ...
+    # Subtest: unknown product
+    ok 8 - unknown product
+      ---
+      duration_ms: 0.110473
+      type: 'test'
+      ...
+    # Subtest: product without price
+    ok 9 - product without price
+      ---
+      duration_ms: 0.429399
+      type: 'test'
+      ...
+    # Subtest: no choice for one producer
+    ok 10 - no choice for one producer
+      ---
+      duration_ms: 0.236021
+      type: 'test'
+      ...
+    # Subtest: unknown method
+    ok 11 - unknown method
+      ---
+      duration_ms: 0.404384
+      type: 'test'
+      ...
+    # Subtest: bad date
+    ok 12 - bad date
+      ---
+      duration_ms: 0.18451
+      type: 'test'
+      ...
+    # Subtest: stock check failed
+    ok 13 - stock check failed
+      ---
+      duration_ms: 0.113894
+      type: 'test'
+      ...
+    # Subtest: no stock check result
+    ok 14 - no stock check result
+      ---
+      duration_ms: 0.06157
+      type: 'test'
+      ...
+    # Subtest: fulfilment check failed
+    ok 15 - fulfilment check failed
+      ---
+      duration_ms: 0.10823
+      type: 'test'
+      ...
+    # Subtest: no fulfilment check result
+    ok 16 - no fulfilment check result
+      ---
+      duration_ms: 0.08975
+      type: 'test'
+      ...
+    # Subtest: checkout not confirmed
+    ok 17 - checkout not confirmed
+      ---
+      duration_ms: 0.070618
+      type: 'test'
+      ...
+    # Subtest: no checkout decision
+    ok 18 - no checkout decision
+      ---
+      duration_ms: 0.084616
+      type: 'test'
+      ...
+    # Subtest: date in the past
+    ok 19 - date in the past
+      ---
+      duration_ms: 0.161102
+      type: 'test'
+      ...
+    # Subtest: date exactly now
+    ok 20 - date exactly now
+      ---
+      duration_ms: 0.09415
+      type: 'test'
+      ...
+    # Subtest: duplicate catalogue record
+    ok 21 - duplicate catalogue record
+      ---
+      duration_ms: 0.166112
+      type: 'test'
+      ...
+    # Subtest: two choices for one producer
+    ok 22 - two choices for one producer
+      ---
+      duration_ms: 0.178567
+      type: 'test'
+      ...
+    1..22
+ok 60 - invalid input is rejected with a clear code and nothing is saved
+  ---
+  duration_ms: 7.952445
+  type: 'test'
+  ...
+# Subtest: producer orders need an existing order that includes the producer
+ok 61 - producer orders need an existing order that includes the producer
+  ---
+  duration_ms: 0.805734
+  type: 'test'
+  ...
+# Subtest: a saved value remains available through a newly created store instance
+ok 62 - a saved value remains available through a newly created store instance
+  ---
+  duration_ms: 31.520199
+  type: 'test'
+  ...
+# Subtest: parallel store instances never overwrite a saved key
+ok 63 - parallel store instances never overwrite a saved key
+  ---
+  duration_ms: 35.088382
+  type: 'test'
+  ...
+# Subtest: an existing order and producer order survive recreating the store
+ok 64 - an existing order and producer order survive recreating the store
+  ---
+  duration_ms: 43.447732
+  type: 'test'
+  ...
+# Subtest: a changed confirmation remains a conflict after the worker restarts
+ok 65 - a changed confirmation remains a conflict after the worker restarts
+  ---
+  duration_ms: 20.158035
+  type: 'test'
+  ...
+# Subtest: parallel conflicting checkouts on the same data directory cannot both succeed
+ok 66 - parallel conflicting checkouts on the same data directory cannot both succeed
+  ---
+  duration_ms: 14.236717
+  type: 'test'
+  ...
+# Subtest: outage error and unknown outcome survive SQLite reopen and final recovery
+ok 67 - outage error and unknown outcome survive SQLite reopen and final recovery
+  ---
+  duration_ms: 236.063489
+  type: 'test'
+  ...
+# Subtest: a connection error is retained after recovery using the same reactivated job
+ok 68 - a connection error is retained after recovery using the same reactivated job
+  ---
+  duration_ms: 24.182549
+  type: 'test'
+  ...
+# Subtest: duplicate observations deduplicate audit entries and never submit another payment
+ok 69 - duplicate observations deduplicate audit entries and never submit another payment
+  ---
+  duration_ms: 10.171969
+  type: 'test'
+  ...
+# Subtest: decline and customer retry retain separate histories on the same saved order
+ok 70 - decline and customer retry retain separate histories on the same saved order
+  ---
+  duration_ms: 17.709813
+  type: 'test'
+  ...
+# Subtest: a mismatched provider result is audited without storing its untrusted body
+ok 71 - a mismatched provider result is audited without storing its untrusted body
+  ---
+  duration_ms: 11.160122
+  type: 'test'
+  ...
+# Subtest: a late unknown response is audited without overwriting the final success
+ok 72 - a late unknown response is audited without overwriting the final success
+  ---
+  duration_ms: 10.347326
+  type: 'test'
+  ...
+# Subtest: confirmation winning first prevents a later cancellation from splitting saved order states
+ok 73 - confirmation winning first prevents a later cancellation from splitting saved order states
+  ---
+  duration_ms: 6.28101
+  type: 'test'
+  ...
+# Subtest: cancellation winning first prevents a later confirmation from splitting saved order states
+ok 74 - cancellation winning first prevents a later confirmation from splitting saved order states
+  ---
+  duration_ms: 3.514392
+  type: 'test'
+  ...
+# Subtest: simultaneous confirmation and cancellation serialize across two SQLite connections
+ok 75 - simultaneous confirmation and cancellation serialize across two SQLite connections
+  ---
+  duration_ms: 671.642891
+  type: 'test'
+  ...
+# Subtest: multi-producer success confirms saved orders, deducts exact stock and delivers isolated messages
+ok 76 - multi-producer success confirms saved orders, deducts exact stock and delivers isolated messages
+  ---
+  duration_ms: 36.07584
+  type: 'test'
+  ...
+# Subtest: selling the final units makes the product unavailable
+ok 77 - selling the final units makes the product unavailable
+  ---
+  duration_ms: 3.614361
+  type: 'test'
+  ...
+# Subtest: declined, cancelled, pending and missing outcomes never confirm or deduct
+ok 78 - declined, cancelled, pending and missing outcomes never confirm or deduct
+  ---
+  duration_ms: 4.366869
+  type: 'test'
+  ...
+# Subtest: incorrect amounts, missing references and reused payment identities are rejected
+ok 79 - incorrect amounts, missing references and reused payment identities are rejected
+  ---
+  duration_ms: 3.106388
+  type: 'test'
+  ...
+# Subtest: out-of-order follow-up tasks cannot deduct or notify early
+ok 80 - out-of-order follow-up tasks cannot deduct or notify early
+  ---
+  duration_ms: 5.282675
+  type: 'test'
+  ...
+# Subtest: inventory shortage after payment leaves every product unchanged and requires review
+ok 81 - inventory shortage after payment leaves every product unchanged and requires review
+  ---
+  duration_ms: 4.037194
+  type: 'test'
+  ...
+# Subtest: lost notification acknowledgement and restart reuse delivery IDs without repeating effects
+ok 82 - lost notification acknowledgement and restart reuse delivery IDs without repeating effects
+  ---
+  duration_ms: 62.550131
+  type: 'test'
+  ...
+# Subtest: simultaneous processes cannot oversell the same inventory
+ok 83 - simultaneous processes cannot oversell the same inventory
+  ---
+  duration_ms: 196.40187
+  type: 'test'
+  ...
+# Subtest: recheck reads changed database inventory; bad trusted data takes recovery
+ok 84 - recheck reads changed database inventory; bad trusted data takes recovery
+  ---
+  duration_ms: 24.63554
+  type: 'test'
+  ...
+# Subtest: database rollback preserves order and inventory together
+ok 85 - database rollback preserves order and inventory together
+  ---
+  duration_ms: 1.355502
+  type: 'test'
+  ...
+# Subtest: Camunda notification failure records retry state; retry does not repeat delivered messages
+ok 86 - Camunda notification failure records retry state; retry does not repeat delivered messages
+  ---
+  duration_ms: 3.007362
+  type: 'test'
+  ...
+# Subtest: a lost job completion can retry inventory without deducting twice
+ok 87 - a lost job completion can retry inventory without deducting twice
+  ---
+  duration_ms: 2.040533
+  type: 'test'
+  ...
+# Subtest: follow-up worker polls the existing payment job names and validates configuration
+ok 88 - follow-up worker polls the existing payment job names and validates configuration
+  ---
+  duration_ms: 2.41085
+  type: 'test'
+  ...
+# Subtest: HTTP notification retries keep the same idempotency key after a lost acknowledgement
+ok 89 - HTTP notification retries keep the same idempotency key after a lost acknowledgement
+  ---
+  duration_ms: 68.478166
+  type: 'test'
+  ...
+# Subtest: a repeated payment does not roll back a producer that has already fulfilled its order
+ok 90 - a repeated payment does not roll back a producer that has already fulfilled its order
+  ---
+  duration_ms: 1.271963
+  type: 'test'
+  ...
+# Subtest: exhausted notification retries leave a visible failure without undoing payment or stock
+ok 91 - exhausted notification retries leave a visible failure without undoing payment or stock
+  ---
+  duration_ms: 1.497316
+  type: 'test'
+  ...
+# Subtest: a success signal for an already-cancelled order requires reconciliation
+ok 92 - a success signal for an already-cancelled order requires reconciliation
+  ---
+  duration_ms: 2.871129
+  type: 'test'
+  ...
+# Subtest: payment request and duplicate request charge the saved amount only once
+ok 93 - payment request and duplicate request charge the saved amount only once
+  ---
+  duration_ms: 70.915584
+  type: 'test'
+  ...
+# Subtest: one payment submission creates one stable attempt across repeated jobs
+ok 94 - one payment submission creates one stable attempt across repeated jobs
+  ---
+  duration_ms: 7.376636
+  type: 'test'
+  ...
+# Subtest: outage reconciliation keeps the attempt and cannot cancel an unresolved payment
+ok 95 - outage reconciliation keeps the attempt and cannot cancel an unresolved payment
+  ---
+  duration_ms: 23.383604
+  type: 'test'
+  ...
+# Subtest: a different submission cannot start another charge while the first attempt is active
+ok 96 - a different submission cannot start another charge while the first attempt is active
+  ---
+  duration_ms: 2.759862
+  type: 'test'
+  ...
+# Subtest: decline permits a new attempt; retry limit is recorded and cancellation updates every order
+ok 97 - decline permits a new attempt; retry limit is recorded and cancellation updates every order
+  ---
+  duration_ms: 20.428549
+  type: 'test'
+  ...
+# Subtest: card validation calls the external component and correlates its invalid result
+ok 98 - card validation calls the external component and correlates its invalid result
+  ---
+  duration_ms: 7.862816
+  type: 'test'
+  ...
+# Subtest: provider rejects changed amounts and a second approved attempt for an already-paid order
+ok 99 - provider rejects changed amounts and a second approved attempt for an already-paid order
+  ---
+  duration_ms: 1.254275
+  type: 'test'
+  ...
+# Subtest: a temporary HTTP connection failure stays unknown and later reuses the same attempt
+ok 100 - a temporary HTTP connection failure stays unknown and later reuses the same attempt
+  ---
+  duration_ms: 17.397668
+  type: 'test'
+  ...
+# Subtest: an older unknown reply cannot overwrite a final success returned by a concurrent query
+ok 101 - an older unknown reply cannot overwrite a final success returned by a concurrent query
+  ---
+  duration_ms: 40.51243
+  type: 'test'
+  ...
+# Subtest: mismatched provider results fail instead of confirming the wrong order
+ok 102 - mismatched provider results fail instead of confirming the wrong order
+  ---
+  duration_ms: 6.8404
+  type: 'test'
+  ...
+# Subtest: handoff starts a process once and reuses its saved instance key
+ok 103 - handoff starts a process once and reuses its saved instance key
+  ---
+  duration_ms: 2.069573
+  type: 'test'
+  ...
+# Subtest: handoff recovers a lost creation reply by finding the business ID instead of creating again
+ok 104 - handoff recovers a lost creation reply by finding the business ID instead of creating again
+  ---
+  duration_ms: 0.93842
+  type: 'test'
+  ...
+# Subtest: an explicitly rejected start can be corrected and retried
+ok 105 - an explicitly rejected start can be corrected and retried
+  ---
+  duration_ms: 0.789076
+  type: 'test'
+  ...
+# Subtest: permanent integration errors create a visible incident rather than silently continuing
+ok 106 - permanent integration errors create a visible incident rather than silently continuing
+  ---
+  duration_ms: 2.27691
+  type: 'test'
+  ...
+# Subtest: integrated worker configuration requires shared storage and validates payment timing
+ok 107 - integrated worker configuration requires shared storage and validates payment timing
+  ---
+  duration_ms: 1.209487
+  type: 'test'
+  ...
+# Subtest: a valid single-producer basket can continue
+ok 108 - a valid single-producer basket can continue
+  ---
+  duration_ms: 4.089485
+  type: 'test'
+  ...
+# Subtest: a valid multi-producer basket can continue
+ok 109 - a valid multi-producer basket can continue
+  ---
+  duration_ms: 0.404765
+  type: 'test'
+  ...
+# Subtest: requesting exactly the available stock is allowed
+ok 110 - requesting exactly the available stock is allowed
+  ---
+  duration_ms: 0.540572
+  type: 'test'
+  ...
+# Subtest: one short-stock item blocks the whole multi-producer basket
+ok 111 - one short-stock item blocks the whole multi-producer basket
+  ---
+  duration_ms: 0.770377
+  type: 'test'
+  ...
+# Subtest: zero stock blocks checkout even when the availability flag is true
+ok 112 - zero stock blocks checkout even when the availability flag is true
+  ---
+  duration_ms: 0.516921
+  type: 'test'
+  ...
+# Subtest: an unavailable product blocks checkout even when it has stock
+ok 113 - an unavailable product blocks checkout even when it has stock
+  ---
+  duration_ms: 0.356075
+  type: 'test'
+  ...
+# Subtest: a product missing from the catalogue is rejected
+ok 114 - a product missing from the catalogue is rejected
+  ---
+  duration_ms: 0.445904
+  type: 'test'
+  ...
+# Subtest: a product cannot be ordered under the wrong producer
+ok 115 - a product cannot be ordered under the wrong producer
+  ---
+  duration_ms: 0.338429
+  type: 'test'
+  ...
+# Subtest: two producers can have different stock for the same local product ID
+ok 116 - two producers can have different stock for the same local product ID
+  ---
+  duration_ms: 0.456671
+  type: 'test'
+  ...
+# Subtest: repeated basket lines cannot bypass the stock limit
+ok 117 - repeated basket lines cannot bypass the stock limit
+  ---
+  duration_ms: 0.532807
+  type: 'test'
+  ...
+# Subtest: repeated basket lines are accepted when their total fits
+ok 118 - repeated basket lines are accepted when their total fits
+  ---
+  duration_ms: 0.377128
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: 0
+ok 119 - invalid basket quantity is blocked: 0
+  ---
+  duration_ms: 0.438299
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: -1
+ok 120 - invalid basket quantity is blocked: -1
+  ---
+  duration_ms: 0.199776
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: 1.5
+ok 121 - invalid basket quantity is blocked: 1.5
+  ---
+  duration_ms: 0.203075
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: 2
+ok 122 - invalid basket quantity is blocked: 2
+  ---
+  duration_ms: 0.209434
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: null
+ok 123 - invalid basket quantity is blocked: null
+  ---
+  duration_ms: 0.13767
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: NaN
+ok 124 - invalid basket quantity is blocked: NaN
+  ---
+  duration_ms: 0.173079
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: Infinity
+ok 125 - invalid basket quantity is blocked: Infinity
+  ---
+  duration_ms: 0.207423
+  type: 'test'
+  ...
+# Subtest: invalid basket quantity is blocked: 9007199254740992
+ok 126 - invalid basket quantity is blocked: 9007199254740992
+  ---
+  duration_ms: 0.119965
+  type: 'test'
+  ...
+# Subtest: a combined quantity outside the safe integer range is rejected
+ok 127 - a combined quantity outside the safe integer range is rejected
+  ---
+  duration_ms: 0.327368
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: undefined
+ok 128 - missing, malformed or empty basket is blocked: undefined
+  ---
+  duration_ms: 0.220009
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: null
+ok 129 - missing, malformed or empty basket is blocked: null
+  ---
+  duration_ms: 0.075157
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: []
+ok 130 - missing, malformed or empty basket is blocked: []
+  ---
+  duration_ms: 0.044003
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: {}
+ok 131 - missing, malformed or empty basket is blocked: {}
+  ---
+  duration_ms: 0.04174
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: {"items":null}
+ok 132 - missing, malformed or empty basket is blocked: {"items":null}
+  ---
+  duration_ms: 0.039666
+  type: 'test'
+  ...
+# Subtest: missing, malformed or empty basket is blocked: {"items":[]}
+ok 133 - missing, malformed or empty basket is blocked: {"items":[]}
+  ---
+  duration_ms: 0.042215
+  type: 'test'
+  ...
+# Subtest: malformed items and missing IDs are rejected without throwing
+ok 134 - malformed items and missing IDs are rejected without throwing
+  ---
+  duration_ms: 0.198537
+  type: 'test'
+  ...
+# Subtest: invalid stock data blocks checkout: -1
+ok 135 - invalid stock data blocks checkout: -1
+  ---
+  duration_ms: 0.102593
+  type: 'test'
+  ...
+# Subtest: invalid stock data blocks checkout: 1.5
+ok 136 - invalid stock data blocks checkout: 1.5
+  ---
+  duration_ms: 0.046313
+  type: 'test'
+  ...
+# Subtest: invalid stock data blocks checkout: 3
+ok 137 - invalid stock data blocks checkout: 3
+  ---
+  duration_ms: 0.044638
+  type: 'test'
+  ...
+# Subtest: invalid stock data blocks checkout: NaN
+ok 138 - invalid stock data blocks checkout: NaN
+  ---
+  duration_ms: 0.038855
+  type: 'test'
+  ...
+# Subtest: invalid stock data blocks checkout: Infinity
+ok 139 - invalid stock data blocks checkout: Infinity
+  ---
+  duration_ms: 0.038682
+  type: 'test'
+  ...
+# Subtest: missing or string availability flags are not treated as true
+ok 140 - missing or string availability flags are not treated as true
+  ---
+  duration_ms: 0.198982
+  type: 'test'
+  ...
+# Subtest: missing or ambiguous catalogue data never allows checkout
+ok 141 - missing or ambiguous catalogue data never allows checkout
+  ---
+  duration_ms: 0.132372
+  type: 'test'
+  ...
+# Subtest: all unavailable or short-stock items are reported
+ok 142 - all unavailable or short-stock items are reported
+  ---
+  duration_ms: 0.160537
+  type: 'test'
+  ...
+# Subtest: amending an invalid basket and checking again allows it to continue
+ok 143 - amending an invalid basket and checking again allows it to continue
+  ---
+  duration_ms: 0.285776
+  type: 'test'
+  ...
+# Subtest: validation does not modify or deduct stock, including on repeated calls
+ok 144 - validation does not modify or deduct stock, including on repeated calls
+  ---
+  duration_ms: 0.45081
+  type: 'test'
+  ...
+# Subtest: process variables contain a serialisable stockValidation result
+ok 145 - process variables contain a serialisable stockValidation result
+  ---
+  duration_ms: 0.278793
+  type: 'test'
+  ...
+# Subtest: the CLI prints the result and distinguishes allowed, blocked and unreadable inputs
+ok 146 - the CLI prints the result and distinguishes allowed, blocked and unreadable inputs
+  ---
+  duration_ms: 399.04928
+  type: 'test'
+  ...
+# Subtest: worker completes a valid basket using the exact REST job contract and bearer token
+ok 147 - worker completes a valid basket using the exact REST job contract and bearer token
+  ---
+  duration_ms: 86.942532
+  type: 'test'
+  ...
+# Subtest: short stock completes with a rejection rather than throwing a technical BPMN error
+ok 148 - short stock completes with a rejection rather than throwing a technical BPMN error
+  ---
+  duration_ms: 20.972011
+  type: 'test'
+  ...
+# Subtest: a customer products variable cannot override trusted stock
+ok 149 - a customer products variable cannot override trusted stock
+  ---
+  duration_ms: 7.017378
+  type: 'test'
+  ...
+# Subtest: every check reloads stock and a changed basket can pass after amendment
+ok 150 - every check reloads stock and a changed basket can pass after amendment
+  ---
+  duration_ms: 15.687901
+  type: 'test'
+  ...
+# Subtest: invalid JSON takes the stock recovery path and clears an earlier success
+ok 151 - invalid JSON takes the stock recovery path and clears an earlier success
+  ---
+  duration_ms: 10.002131
+  type: 'test'
+  ...
+# Subtest: wrong structure takes the stock recovery path and clears an earlier success
+ok 152 - wrong structure takes the stock recovery path and clears an earlier success
+  ---
+  duration_ms: 17.145474
+  type: 'test'
+  ...
+# Subtest: invalid quantities takes the stock recovery path and clears an earlier success
+ok 153 - invalid quantities takes the stock recovery path and clears an earlier success
+  ---
+  duration_ms: 20.311924
+  type: 'test'
+  ...
+# Subtest: duplicate records takes the stock recovery path and clears an earlier success
+ok 154 - duplicate records takes the stock recovery path and clears an earlier success
+  ---
+  duration_ms: 14.510939
+  type: 'test'
+  ...
+# Subtest: a missing catalogue takes recovery even with a malformed basket
+ok 155 - a missing catalogue takes recovery even with a malformed basket
+  ---
+  duration_ms: 11.022808
+  type: 'test'
+  ...
+# Subtest: HTTP stock source reloads, authenticates and rejects an outage
+ok 156 - HTTP stock source reloads, authenticates and rejects an outage
+  ---
+  duration_ms: 9.255476
+  type: 'test'
+  ...
+# Subtest: HTTP stock source has a bounded timeout and does not follow redirects
+ok 157 - HTTP stock source has a bounded timeout and does not follow redirects
+  ---
+  duration_ms: 34.879284
+  type: 'test'
+  ...
+# Subtest: activation fetches only basket, recovers from 503 and stops after the active job
+ok 158 - activation fetches only basket, recovers from 503 and stops after the active job
+  ---
+  duration_ms: 21.55436
+  type: 'test'
+  ...
+# Subtest: completion HTTP 404 is never mistaken for a stock-source error
+ok 159 - completion HTTP 404 is never mistaken for a stock-source error
+  ---
+  duration_ms: 7.374046
+  type: 'test'
+  ...
+# Subtest: completion HTTP 409 is never mistaken for a stock-source error
+ok 160 - completion HTTP 409 is never mistaken for a stock-source error
+  ---
+  duration_ms: 3.902091
+  type: 'test'
+  ...
+# Subtest: completion HTTP 500 is never mistaken for a stock-source error
+ok 161 - completion HTTP 500 is never mistaken for a stock-source error
+  ---
+  duration_ms: 4.731443
+  type: 'test'
+  ...
+# Subtest: stopping aborts an outstanding activation request promptly
+ok 162 - stopping aborts an outstanding activation request promptly
+  ---
+  duration_ms: 10.931148
+  type: 'test'
+  ...
+# Subtest: configuration rejects conflicting sources, unsafe URLs and impossible time budgets
+ok 163 - configuration rejects conflicting sources, unsafe URLs and impossible time budgets
+  ---
+  duration_ms: 1.368489
+  type: 'test'
+  ...
+1..163
+# tests 185
+# suites 0
+# pass 185
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1283.854201

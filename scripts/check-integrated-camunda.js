@@ -12,6 +12,7 @@ import { createStockSource } from '../src/stock-source.js';
 import { createProducerOptionsSource } from '../src/camunda-fulfilment-worker.js';
 import { createProducerNotifier } from '../src/producer-notifications.js';
 import { createIntegrationHandlers } from '../src/payment-integration.js';
+import { readPaymentAudit } from '../src/payment-audit.js';
 import { runMarketplaceWorker } from '../src/camunda-marketplace-worker.js';
 
 const base = (process.env.CAMUNDA_REST_URL || 'http://localhost:8080/v2').replace(/\/+$/, '');
@@ -169,9 +170,20 @@ async function success(ctx) {
   assert.equal(customer.orderStatus, 'confirmed'); assert.equal(customer.amountInPence, 1600);
   await ctx.handlers['handoff-payment']({ jobKey: 'repeat-handoff', variables: { orderId: order.orderId } });
   assert.equal(ctx.store.list('payment-handoff:').length, 2);
+  let paymentAudit;
+  if (ctx.name === 'outage-and-worker-restart') {
+    const attemptIds = ctx.store.get(`order-attempts:${order.orderId}`);
+    assert.equal(attemptIds.length, 1);
+    const history = readPaymentAudit(ctx.store, attemptIds[0]);
+    assert.ok(history.some(event => event.paymentStatus === 'unknown' && event.error));
+    assert.ok(history.some(event => event.action === 'provider_result_recorded' && event.paymentStatus === 'succeeded'));
+    assert.ok(history.every(event => event.paymentAttemptId === attemptIds[0]));
+    paymentAudit = { paymentAttemptId: attemptIds[0], history };
+  }
   return { orderId: order.orderId, checkoutInstance: ctx.checkoutKey, customerInstance: ctx.customerKey,
     marketplaceInstance: ctx.marketplaceKey, amountInPence: 1600, commissionInPence: 80,
-    attempts: payments.length, simulatedCharges: 1, producerNotifications: 2, stockRemaining: [1, 3] };
+    attempts: payments.length, simulatedCharges: 1, producerNotifications: 2, stockRemaining: [1, 3],
+    ...(paymentAudit ? { paymentAudit } : {}) };
 }
 
 try {
@@ -261,7 +273,7 @@ try {
   }
   const sourceFiles = {};
   for (const name of [...resources, 'src/payment-integration.js', 'src/camunda-marketplace-worker.js', 'src/sandbox-service.js',
-    'src/payment-follow-up.js', 'src/camunda-follow-up-worker.js', 'scripts/check-integrated-camunda.js']) {
+    'src/payment-follow-up.js', 'src/camunda-follow-up-worker.js', 'src/payment-audit.js', 'scripts/check-integrated-camunda.js']) {
     sourceFiles[name] = createHash('sha256').update(await readFile(new URL(name, root))).digest('hex');
   }
   const report = { date: new Date().toISOString(), scope: 'Both actual operational models, seven deployed Forms, real worker polling and an HTTP simulated external service. No service tasks manually completed.',
