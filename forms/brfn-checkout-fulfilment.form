@@ -11,10 +11,8 @@
     },
     {
       "type": "table",
-      "id": "Field_fulfil_errors",
       "label": "Please fix these choices",
       "dataSource": "=fulfilmentValidation.errors",
-      "rowCount": 10,
       "conditional": {
         "hide": "=fulfilmentValidation.errors = null or count(fulfilmentValidation.errors) = 0"
       },
@@ -22,6 +20,8 @@
         "row": "Row_fulfil_errors",
         "columns": null
       },
+      "rowCount": 10,
+      "id": "Field_fulfil_errors",
       "columns": [
         {
           "label": "Producer",
@@ -91,7 +91,21 @@
         "columns": null
       },
       "id": "Field_1b73hq1",
-      "path": "fulfilmentSelections"
+      "path": "fulfilmentSelections",
+      "conditional": {
+        "hide": "=cancelCheckout"
+      }
+    },
+    {
+      "label": "Cancel checkout",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0bkw3lm",
+        "columns": null
+      },
+      "id": "Field_1g7leui",
+      "key": "cancelCheckout",
+      "description": "Tick this to stop checkout. No order will be created."
     }
   ],
   "type": "default",
