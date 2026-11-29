@@ -17,7 +17,7 @@ Customer actions are in the left lane and marketplace computer tasks in the righ
 
 1. Check the basket's products and combined requested quantities against fresh, trusted stock data. A shortage or unavailable item requires a basket amendment and a fresh check.
 2. Identify each producer and the supported delivery or collection choices.
-3. Let the customer choose arrangements for each producer.
+3. Let the customer choose arrangements for each producer. The amendment and arrangement forms also allow cancellation before an order is created; their cancel gateways bypass further validation.
 4. Validate those arrangements and the minimum 48-hour preparation time. Rejected arrangements return to the customer's choices.
 5. Present the order for explicit confirmation. Changing the basket returns through stock validation; cancelling ends checkout before creating orders. Confirmation now triggers `revalidate-stock`: changed stock returns to amendment, and invalid/unavailable stock data offers recovery/cancel. Order creation requires this fresh check to pass.
 6. Create the overall order, then one linked order part per producer. The three vertical bars mean parallel repetition over the `producers` list. Wait for all parts before continuing. All orders are awaiting payment.

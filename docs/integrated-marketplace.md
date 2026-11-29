@@ -101,7 +101,7 @@ node scripts/check-integrated-camunda.js
 
 The full integration check deploys copies of the **actual two operational models and all seven Forms**, changing only process/job/message identifiers for isolation. It starts the real worker polling loop and calls the HTTP simulation. It completes customer tasks through the Camunda API, while every service task is executed by its implementation. It does not insert positive validation results or manually complete service jobs. Temporary runtime databases are removed afterwards; completed Camunda run records remain inspectable.
 
-The latest local verification passed 176 automated tests and eight complete engine scenarios: amendment/success (including an invalid preparation time), decline/retry, decline/cancel, outage with worker restart, notification recovery, invalid-card retry, cancellation before order creation, and retry exhaustion. A further successful purchase used the separate service/worker CLI entry points and ordinary process IDs. The payment forms were rendered independently to verify retry availability and the displayed order/amount.
+The latest local verification passed 176 automated tests and eleven complete engine scenarios: amendment/success (including an invalid preparation time), decline/retry, decline/cancel, outage with worker restart, notification recovery, invalid-card retry, cancellation before order creation, retry exhaustion, cancellation from amendment and arrangement forms, and a stock change between review and order creation. A further earlier successful purchase used the separate service/worker CLI entry points and ordinary process IDs. The payment forms were rendered independently to verify retry availability and the displayed order/amount.
 
 See [recorded integration evidence](evidence/sprint3-full-integration-results-2026-11-29.json). The previous 160-test/six-scenario result describes the earlier component version; it remains a historical record.
 
@@ -130,3 +130,5 @@ If stock disappears after successful payment, `PAID_STOCK_REVIEW_REQUIRED` still
 The connected code supports the team's #50/#51/#54/#55 work, but these local checks do not close those GitHub issues or replace teammate review, final model/LESP checks, rehearsal or contribution verification.
 
 The integrated worker limits activation requests to four at a time, leaving capacity for Tasklist submissions and other workers on the local engine.
+
+Efe's cancellation routes from main commit `3f3d6fa` are retained. Cancel checkout can now end the amendment or arrangement step without entering the hidden required details. Both forms render without warnings and accept cancellation without those details. The final stock recheck and orderStatus naming are also retained.

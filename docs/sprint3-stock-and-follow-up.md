@@ -2,7 +2,7 @@
 
 Kaan's issues: [#48](https://github.com/sungurz/bristol-food-marketplace/issues/48) and [#53](https://github.com/sungurz/bristol-food-marketplace/issues/53). Updated 29 November 2026.
 
-Status: implemented and tested locally on `sprint-3/stock-and-payment-follow-up`, based on main `cc29c7a`. These changes have not been pushed or submitted. The full operational models are now connected and tested locally; use the [current integrated setup guide](integrated-marketplace.md). Team review and publication remain.
+Status: implemented and tested on review branch `sprint-3/stock-and-payment-follow-up`, including main `3f3d6fa`. Use the [current integrated setup guide](integrated-marketplace.md) for the complete journey. GitHub review and formal assessment submission are separate.
 
 ## What changed
 
@@ -131,6 +131,6 @@ Earlier component verification on 29 November 2026. [Recorded local results and 
 | Two operating-system processes buying competing stock | One deduction succeeded; the other paused for paid-stock review; no overselling |
 | HTTP receiver accepted a message but its reply was lost | Stable ID reused; receiver retained one delivery per producer |
 
-This older check script covers the component version. The [current complete integration check](integrated-marketplace.md) now demonstrates both operational models, including payment retry, outage reconciliation and customer confirmation. Its separate evidence record contains 175 passing automated tests and eight end-to-end runs; teammate review and GitHub issue closure are separate.
+This older check script covers the component version. The [current complete integration check](integrated-marketplace.md) now demonstrates both operational models, including payment retry, outage reconciliation and customer confirmation. Its separate evidence record contains 176 passing automated tests and eleven end-to-end runs; teammate review and GitHub issue closure are separate.
 
 Source requirements were checked directly in `Task 1 - Use Cases.pdf` (Use Case 2), `Case Study - v2.pdf` and the Task 1 assessment brief in the project's Source Documents folder.

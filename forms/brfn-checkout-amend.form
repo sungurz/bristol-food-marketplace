@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "### Some items need changing\nWe can not fill your basket as it is. Check the problems below, then change the quantity or remove the item with \u00d7. We will check stock again.\n\nTo add a different product, cancel checkout and go back to the shop.",
+      "text": "### Some items need changing\nWe can not fill your basket as it is. Check the problems below, then change the quantity or remove the item with ×. We will check stock again.\n\nTo add a different product, cancel checkout and go back to the shop.",
       "type": "text",
       "layout": {
         "row": "Row_0fj2v3e",
@@ -16,7 +16,9 @@
         "columns": null
       },
       "label": "Problems found",
+      "dataSource": "=stockValidation.errors",
       "rowCount": 10,
+      "id": "Field_10292a6",
       "columns": [
         {
           "label": "Product",
@@ -30,9 +32,7 @@
           "label": "Problem",
           "key": "message"
         }
-      ],
-      "id": "Field_10292a6",
-      "dataSource": "=stockValidation.errors"
+      ]
     },
     {
       "label": "Your basket",
@@ -94,7 +94,21 @@
       },
       "id": "Field_01q95eg",
       "path": "basket.items",
-      "properties": {}
+      "properties": {},
+      "conditional": {
+        "hide": "=cancelCheckout"
+      }
+    },
+    {
+      "label": "Cancel checkout",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_0kjv199",
+        "columns": null
+      },
+      "id": "Field_0tjkgtf",
+      "key": "cancelCheckout",
+      "description": "Tick this to stop checkout. No order will be created."
     }
   ],
   "type": "default",

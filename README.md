@@ -1,6 +1,6 @@
 ## Connected checkout and payment - Sprint 3
 
-The operational checkout and payment models are now connected, including Forms, HTTP simulated card/payment services, commission, inventory and producer notifications. **176 automated tests and eight end-to-end Camunda scenarios passed**, plus a successful run using the separate CLI worker/service and ordinary process IDs.
+The operational checkout and payment models are now connected, including Forms, HTTP simulated card/payment services, commission, inventory and producer notifications. **176 automated tests and eleven end-to-end Camunda scenarios passed**, plus a successful run using the separate CLI worker/service and ordinary process IDs.
 
 Start with the [complete setup and demonstration guide](docs/integrated-marketplace.md) and [recorded results](docs/evidence/sprint3-full-integration-results-2026-11-29.json). Deploy with `node scripts/deploy-marketplace.js`, run `node src/sandbox-service.js` and `node src/camunda-marketplace-worker.js` using the shared database, then start with `node scripts/start-checkout.js`.
 
@@ -130,4 +130,4 @@ In [Tasklist](http://localhost:8080/tasklist), open **Read problems and change t
 
 4. In Operate, open the instance and check that it reached **Test payment recorded**. The **Variables** tab should show `paymentStatus = "succeeded"`, `paymentReference = "SIM-ATTEMPT-003"`, and `paymentProvider = "simulated"`. If the worker exits during a temporary API failure, check the topology endpoint and restart it. [Payment demo notes and evidence](docs/s2-09-test-payment.md)
 
-For the group review, use the [S2-11 integration record](docs/s2-11-integration.md) to show the two-producer order passing from checkout to payment and commission. The recorded run used confirmed checkout data and produced a £16.00 payment and £0.80 commission.
+For the group review, use the [S2-11 integration record](docs/s2-11-integration.md) to show the two-producer order passing from checkout to payment and commission. The recorded run used confirmed checkout data and produced a Â£16.00 payment and Â£0.80 commission.

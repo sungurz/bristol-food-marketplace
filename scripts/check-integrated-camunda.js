@@ -176,11 +176,37 @@ async function success(ctx) {
 
 try {
   await api('GET', '/topology');
-  for (const name of ['success-with-amendment', 'decline-then-retry', 'decline-then-cancel', 'outage-and-worker-restart', 'notification-recovery', 'invalid-card-then-retry', 'checkout-cancel', 'retry-limit']) {
+  for (const name of ['success-with-amendment', 'decline-then-retry', 'decline-then-cancel', 'outage-and-worker-restart', 'notification-recovery', 'invalid-card-then-retry', 'checkout-cancel', 'retry-limit', 'amendment-cancel', 'arrangement-cancel', 'changed-stock-before-order']) {
     const ctx = await context(name, name === 'notification-recovery' ? { 'farm-b': 1 } : {});
     try {
       let detail;
-      if (name === 'checkout-cancel') {
+      if (['amendment-cancel', 'arrangement-cancel', 'changed-stock-before-order'].includes(name)) {
+        if (name === 'changed-stock-before-order') {
+          const reviewTask = await review(ctx);
+          const changed = ctx.store.get(INVENTORY_KEY).map((product) => product.productId === 'apples'
+            ? { ...product, availableQuantity: 1 } : product);
+          ctx.store.put(INVENTORY_KEY, changed);
+          await complete(reviewTask, { checkoutDecision: 'confirm' });
+          await task(ctx.checkoutKey, 'Activity_0h2fwdj');
+          assert.equal(ctx.store.list('checkout:').length, 0);
+          assert.equal(ctx.store.list('payment-handoff:').length, 0);
+          await complete(await task(ctx.checkoutKey, 'Activity_0h2fwdj'), { cancelCheckout: true });
+        } else {
+          const started = await api('POST', '/process-instances', { processDefinitionId: ctx.checkoutPid,
+            variables: { checkoutId: ctx.checkoutId, customerId: 'DEMO-CUSTOMER', basket: name === 'amendment-cancel'
+              ? { items: [{ ...basket.items[0], quantity: 5 }, basket.items[1]] } : basket } });
+          ctx.checkoutKey = started.processInstanceKey; instances.add(ctx.checkoutKey);
+          const element = name === 'amendment-cancel' ? 'Activity_0h2fwdj' : 'Activity_11xwvm2';
+          await complete(await task(ctx.checkoutKey, element), { cancelCheckout: true });
+        }
+        await completed(ctx.checkoutKey);
+        assert.equal(ctx.store.list('checkout:').length, 0);
+        assert.equal(ctx.store.list('payment-handoff:').length, 0);
+        assert.equal(ctx.store.list('inventory-deduction:').length, 0);
+        assert.equal(ctx.providerStore.list('sandbox-payment:').length, 0);
+        detail = { orders: 0, paymentProcesses: 0, inventoryDeductions: 0,
+          ...(name === 'changed-stock-before-order' ? { stockRecheckedBeforeOrder: true } : {}) };
+      } else if (name === 'checkout-cancel') {
         await complete(await review(ctx), { checkoutDecision: 'cancel' }); await completed(ctx.checkoutKey);
         assert.equal(ctx.store.list('checkout:').length, 0); assert.equal(ctx.store.list('payment-handoff:').length, 0);
         detail = { orders: 0, paymentProcesses: 0 };
