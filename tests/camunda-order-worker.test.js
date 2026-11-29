@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createMemoryStore } from '../src/order-creation.js';
+import { createMarketplaceOrder, createMemoryStore, createProducerOrder } from '../src/order-creation.js';
 import { createFileStore } from '../src/order-store.js';
 import {
   ORDER_JOB_TYPES, processOrderJob, readOrderWorkerConfig, runOrderWorker,
@@ -103,6 +103,112 @@ test('producer job returns local producerOrder for BPMN multi-instance collectio
   });
 });
 
+test('confirmation job persists confirmed state for the overall order and producer orders', async () => {
+  const client = fakeClient();
+  const store = createMemoryStore();
+  const parent = await processOrderJob({
+    jobKey: '201', type: 'create-marketplace-order', retries: 3, variables: checkout(),
+  }, { client, store, loadProducts: async () => products, now: () => NOW, newOrderId: () => 'ORD-1001' });
+  for (const producerId of ['farm-a', 'farm-b']) {
+    await processOrderJob({
+      jobKey: `202-${producerId}`, type: 'create-producer-order', retries: 3,
+      variables: { orderId: parent.variables.orderId, producer: { producerId } },
+    }, { client, store });
+  }
+
+  const result = await processOrderJob({
+    jobKey: '203', type: 'b-confirm', retries: 3,
+    variables: { orderId: parent.variables.orderId, paymentStatus: 'succeeded' },
+  }, { client, store });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.variables.orderStatus, 'confirmed');
+  assert.ok(result.variables.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === 'confirmed'));
+  assert.equal(client.posts.at(-1).body.variables.orderStatus, 'confirmed');
+});
+
+test('cancellation job cancels an unpaid order and its producer orders', async () => {
+  const client = fakeClient();
+  const store = createMemoryStore();
+  const parent = await processOrderJob({
+    jobKey: '204', type: 'create-marketplace-order', retries: 3, variables: checkout(),
+  }, { client, store, loadProducts: async () => products, now: () => NOW, newOrderId: () => 'ORD-1002' });
+  for (const producerId of ['farm-a', 'farm-b']) {
+    await processOrderJob({
+      jobKey: `205-${producerId}`, type: 'create-producer-order', retries: 3,
+      variables: { orderId: parent.variables.orderId, producer: { producerId } },
+    }, { client, store });
+  }
+
+  const result = await processOrderJob({
+    jobKey: '206', type: 'b-close', retries: 3,
+    variables: { orderId: parent.variables.orderId },
+  }, { client, store });
+
+  assert.equal(result.status, 'completed');
+  assert.equal(result.variables.orderStatus, 'cancelled');
+  assert.ok(result.variables.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === 'cancelled'));
+});
+
+test('declined payment keeps one order awaiting payment and a successful retry confirms the same records', async () => {
+  const client = fakeClient();
+  const store = createMemoryStore();
+  const parent = await processOrderJob({
+    jobKey: '207', type: 'create-marketplace-order', retries: 3, variables: checkout(),
+  }, { client, store, loadProducts: async () => products, now: () => NOW, newOrderId: () => 'ORD-1003' });
+  for (const producerId of ['farm-a', 'farm-b']) {
+    await processOrderJob({
+      jobKey: `208-${producerId}`, type: 'create-producer-order', retries: 3,
+      variables: { orderId: parent.variables.orderId, producer: { producerId } },
+    }, { client, store });
+  }
+
+  const declined = await processOrderJob({
+    jobKey: '209', type: 'b-confirm', retries: 3,
+    variables: { orderId: parent.variables.orderId, paymentStatus: 'declined' },
+  }, { client, store });
+  const awaitingOrder = await createMarketplaceOrder(checkout(), {
+    store, now: () => NOW, newOrderId: () => 'ORD-unwanted',
+  });
+  const awaitingProducers = await Promise.all(['farm-a', 'farm-b'].map(async (producerId) => (
+    (await createProducerOrder({ orderId: parent.variables.orderId, producer: { producerId } }, { store })).producerOrder
+  )));
+  const succeeded = await processOrderJob({
+    jobKey: '210', type: 'b-confirm', retries: 3,
+    variables: { orderId: parent.variables.orderId, paymentStatus: 'succeeded' },
+  }, { client, store });
+
+  assert.deepEqual(declined, { status: 'failed', retries: 0, errorCode: 'PAYMENT_NOT_SUCCEEDED' });
+  assert.equal(awaitingOrder.orderId, parent.variables.orderId);
+  assert.equal(awaitingOrder.orderStatus, 'awaiting_payment');
+  assert.ok(awaitingProducers.every((producerOrder) => producerOrder.producerOrderStatus === 'awaiting_payment'));
+  assert.equal(succeeded.variables.orderId, parent.variables.orderId);
+  assert.equal(succeeded.variables.orderStatus, 'confirmed');
+  assert.ok(succeeded.variables.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === 'confirmed'));
+  assert.equal(store.keys().filter((key) => key.startsWith('checkout:')).length, 1);
+  assert.equal(store.keys().filter((key) => key.startsWith('producer-order:')).length, 2);
+});
+
+test('cancellation job rejects an unresolved payment result without changing order state', async () => {
+  const client = fakeClient();
+  const store = createMemoryStore();
+  const parent = await processOrderJob({
+    jobKey: '210', type: 'create-marketplace-order', retries: 3, variables: checkout(),
+  }, { client, store, loadProducts: async () => products, now: () => NOW, newOrderId: () => 'ORD-1004' });
+  await processOrderJob({
+    jobKey: '211', type: 'create-producer-order', retries: 3,
+    variables: { orderId: parent.variables.orderId, producer: { producerId: 'farm-a' } },
+  }, { client, store });
+
+  const result = await processOrderJob({
+    jobKey: '212', type: 'b-close', retries: 3,
+    variables: { orderId: parent.variables.orderId, paymentStatus: 'unknown' },
+  }, { client, store });
+
+  assert.deepEqual(result, { status: 'failed', retries: 0, errorCode: 'PAYMENT_NOT_CANCELLABLE' });
+  assert.equal((await createMarketplaceOrder(checkout(), { store, now: () => NOW })).orderStatus, 'awaiting_payment');
+});
+
 test('an invalid confirmation fails the job without retrying invalid data', async () => {
   const client = fakeClient();
   const result = await processOrderJob({
@@ -173,14 +279,14 @@ test('Camunda order jobs use the same persistent order after worker restart', as
   assert.deepEqual(retried.variables, first.variables);
 });
 
-test('worker polls both BPMN job types and requests only their expected variables', async () => {
+test('worker polls every supported BPMN job type and requests only its expected variables', async () => {
   const controller = new AbortController();
   const requests = [];
   const client = {
     async post(path, body) {
       assert.equal(path, '/jobs/activation');
       requests.push(body);
-      if (requests.length === 2) controller.abort();
+      if (requests.length === ORDER_JOB_TYPES.length) controller.abort();
       return { jobs: [] };
     },
   };
@@ -191,12 +297,14 @@ test('worker polls both BPMN job types and requests only their expected variable
   assert.deepEqual(requests.map((request) => request.type), ORDER_JOB_TYPES);
   assert.ok(requests[0].fetchVariable.includes('checkoutId'));
   assert.deepEqual(requests[1].fetchVariable, ['orderId', 'producer']);
+  assert.deepEqual(requests[2].fetchVariable, ['orderId', 'paymentStatus']);
+  assert.deepEqual(requests[3].fetchVariable, ['orderId', 'paymentStatus']);
 });
 
 test('worker configuration keeps store data outside the repository by default', () => {
   const config = readOrderWorkerConfig({});
-  assert.ok(config.orderDirectory.endsWith('/brfn-order-data'));
-  assert.ok(config.source.file.endsWith('/examples/stock-catalogue.json'));
+  assert.match(config.orderDirectory, /(?:^|[\\/])brfn-order-data$/);
+  assert.match(config.source.file, /(?:^|[\\/])examples[\\/]stock-catalogue\.json$/);
   assert.throws(() => readOrderWorkerConfig({ STOCK_FILE: 'a.json', STOCK_URL: 'https://example.com' }),
     /not both/);
 });

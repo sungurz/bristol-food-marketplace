@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  AWAITING_PAYMENT, OrderCreationError, createMarketplaceOrder, createMemoryStore, createProducerOrder,
+  AWAITING_PAYMENT, CANCELLED, CONFIRMED, OrderCreationError, applyOrderOutcome,
+  createMarketplaceOrder, createMemoryStore, createProducerOrder,
 } from '../src/order-creation.js';
 import { calculateCommission } from '../src/calculate-commission.mjs';
 
@@ -231,6 +232,68 @@ test('a retried producer-order task returns the same producer order', async () =
   assert.equal(saved.length, 1);
 });
 
+test('successful payment confirms the existing order and every producer order', async () => {
+  const ctx = setup();
+  const { order, producerOrders } = await createAll(ctx);
+
+  const result = await applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: ctx.store });
+
+  assert.equal(result.orderStatus, CONFIRMED);
+  assert.equal(result.producerOrders.length, 2);
+  assert.ok(result.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === CONFIRMED));
+  assert.equal((await createMarketplaceOrder(checkout(), ctx.order)).orderStatus, CONFIRMED);
+  for (const producer of ['farm-a', 'farm-b']) {
+    const { producerOrder } = await createProducerOrder({ orderId: order.orderId, producer: { producerId: producer } }, ctx.producerOrder);
+    assert.equal(producerOrder.producerOrderStatus, CONFIRMED);
+  }
+});
+
+test('cancellation closes the existing order and every producer order', async () => {
+  const ctx = setup();
+  const { order, producerOrders } = await createAll(ctx);
+
+  const result = await applyOrderOutcome({ orderId: order.orderId, outcome: CANCELLED }, { store: ctx.store });
+
+  assert.equal(result.orderStatus, CANCELLED);
+  assert.equal(result.producerOrders.length, 2);
+  assert.ok(result.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === CANCELLED));
+});
+
+test('repeating the same final outcome is idempotent and a conflicting outcome is rejected', async () => {
+  const ctx = setup();
+  const { order } = await createAll(ctx);
+
+  const first = await applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: ctx.store });
+  const repeated = await applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: ctx.store });
+  await rejectsWith(applyOrderOutcome({ orderId: order.orderId, outcome: CANCELLED }, { store: ctx.store }),
+    'INVALID_ORDER_TRANSITION');
+
+  assert.deepEqual(repeated, first);
+  assert.equal(ctx.store.keys().filter((key) => key.startsWith('checkout:')).length, 1);
+  assert.equal(ctx.store.keys().filter((key) => key.startsWith('producer-order:')).length, 2);
+});
+
+test('replaying an outcome repairs producer states after a partial update failure', async () => {
+  const ctx = setup();
+  const { order } = await createAll(ctx);
+  const realReplace = ctx.store.replace;
+  let failOnce = true;
+  ctx.store.replace = async (key, value) => {
+    if (failOnce && key.includes('farm-b')) {
+      failOnce = false;
+      throw new Error('temporary store failure');
+    }
+    return realReplace(key, value);
+  };
+
+  await assert.rejects(applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: ctx.store }),
+    /temporary store failure/);
+  const repaired = await applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: ctx.store });
+
+  assert.equal(repaired.orderStatus, CONFIRMED);
+  assert.ok(repaired.producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === CONFIRMED));
+});
+
 test('parallel producer-order tasks, including a duplicate, create one order per producer', async () => {
   const ctx = setup();
   const { orderId } = await createMarketplaceOrder(checkout(), ctx.order);
@@ -306,8 +369,8 @@ test('changing a returned order does not change the saved one', async () => {
 
 test('the default IDs are unique', async () => {
   const store = createMemoryStore();
-  const a = await createMarketplaceOrder(checkout({ checkoutId: 'x' }), { store });
-  const b = await createMarketplaceOrder(checkout({ checkoutId: 'y' }), { store });
+  const a = await createMarketplaceOrder(checkout({ checkoutId: 'x' }), { store, now: () => NOW });
+  const b = await createMarketplaceOrder(checkout({ checkoutId: 'y' }), { store, now: () => NOW });
   assert.match(a.orderId, /^ORD-/);
   assert.notEqual(a.orderId, b.orderId);
 });

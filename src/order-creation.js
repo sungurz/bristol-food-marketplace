@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 
 
 export const AWAITING_PAYMENT = 'awaiting_payment';
+export const CONFIRMED = 'confirmed';
+export const CANCELLED = 'cancelled';
 const FULFILMENT_METHODS = new Set(['delivery', 'collection']);
 
 export class OrderCreationError extends Error {
@@ -65,6 +67,11 @@ export function createMemoryStore() {
    
     async setIfAbsent(key, value) {
       if (!records.has(key)) records.set(key, copy(value));
+      return copy(records.get(key));
+    },
+    async replace(key, value) {
+      if (!records.has(key)) throw new Error('Cannot replace a missing order-store value.');
+      records.set(key, copy(value));
       return copy(records.get(key));
     },
     keys: () => [...records.keys()],
@@ -288,4 +295,58 @@ export async function createProducerOrder(input, { store, newProducerOrderId = (
   };
   // If another run for this producer got there first, its producer order wins.
   return { producerOrder: await store.setIfAbsent(key, producerOrder) };
+}
+
+/** Apply a final customer-order outcome to the existing order and all its producer parts. */
+export async function applyOrderOutcome(input, { store } = {}) {
+  const { orderId, outcome } = input ?? {};
+  if (!isId(orderId)) fail('INVALID_ORDER', 'orderId must be a non-empty string.');
+  if (![CONFIRMED, CANCELLED].includes(outcome)) {
+    fail('INVALID_ORDER_OUTCOME', 'outcome must be "confirmed" or "cancelled".');
+  }
+  if (!store || typeof store.get !== 'function' || typeof store.replace !== 'function') {
+    fail('INVALID_ORDER_STORE', 'The order store must support reading and replacing saved records.');
+  }
+
+  const checkoutId = await store.get(orderKey(orderId));
+  const order = checkoutId === undefined ? undefined : await store.get(checkoutKey(checkoutId));
+  if (!order || order.orderId !== orderId) {
+    fail('ORDER_NOT_FOUND', 'No order exists with this orderId.', { orderId });
+  }
+  if (order.orderStatus !== AWAITING_PAYMENT && order.orderStatus !== outcome) {
+    fail('INVALID_ORDER_TRANSITION', `Cannot move an order from ${order.orderStatus} to ${outcome}.`, {
+      orderId, currentStatus: order.orderStatus, outcome,
+    });
+  }
+
+  const producerIds = Object.keys(order.producerParts ?? {});
+  if (producerIds.length === 0) {
+    fail('PRODUCER_ORDERS_MISSING', 'The order has no producer parts to update.', { orderId });
+  }
+  const producerOrders = await Promise.all(producerIds.map(async (producerId) => {
+    const key = producerOrderKey(orderId, producerId);
+    const producerOrder = await store.get(key);
+    if (!producerOrder) {
+      fail('PRODUCER_ORDER_NOT_FOUND', 'A producer order is missing.', { orderId, producerId });
+    }
+    if (producerOrder.orderId !== orderId || producerOrder.producerId !== producerId
+        || (producerOrder.producerOrderStatus !== AWAITING_PAYMENT
+          && producerOrder.producerOrderStatus !== outcome)) {
+      fail('INVALID_ORDER_TRANSITION', 'A producer order cannot move to the requested outcome.', {
+        orderId, producerId, currentStatus: producerOrder.producerOrderStatus, outcome,
+      });
+    }
+    return { key, value: producerOrder };
+  }));
+
+  const updatedOrder = { ...order, orderStatus: outcome };
+  if (order.orderStatus !== outcome) await store.replace(checkoutKey(checkoutId), updatedOrder);
+  const updatedProducerOrders = [];
+  for (const { key, value } of producerOrders) {
+    const updated = { ...value, producerOrderStatus: outcome };
+    if (value.producerOrderStatus !== outcome) await store.replace(key, updated);
+    updatedProducerOrders.push(updated);
+  }
+
+  return { orderId, orderStatus: outcome, producerOrders: updatedProducerOrders };
 }

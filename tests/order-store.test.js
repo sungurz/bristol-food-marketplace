@@ -4,7 +4,9 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileStore } from '../src/order-store.js';
-import { createMarketplaceOrder, createProducerOrder, OrderCreationError } from '../src/order-creation.js';
+import {
+  CONFIRMED, OrderCreationError, applyOrderOutcome, createMarketplaceOrder, createProducerOrder,
+} from '../src/order-creation.js';
 
 const NOW = new Date('2026-11-16T10:00:00Z');
 const products = JSON.parse(await readFile(new URL('../examples/stock-catalogue.json', import.meta.url), 'utf8'));
@@ -66,6 +68,17 @@ test('parallel store instances never overwrite a saved key', async (t) => {
   assert.equal((await readdir(directory)).filter((name) => name.endsWith('.json')).length, 1);
 });
 
+test('a saved order can be replaced and the updated state survives a worker restart', async (t) => {
+  const directory = await temporaryStore(t);
+  const first = createFileStore({ directory });
+  await first.setIfAbsent('order:ORD-1001', { orderStatus: 'awaiting_payment' });
+
+  await first.replace('order:ORD-1001', { orderStatus: 'confirmed' });
+
+  const restarted = createFileStore({ directory });
+  assert.deepEqual(await restarted.get('order:ORD-1001'), { orderStatus: 'confirmed' });
+});
+
 test('an existing order and producer order survive recreating the store', async (t) => {
   const directory = await temporaryStore(t);
   const original = createFileStore({ directory });
@@ -87,6 +100,31 @@ test('an existing order and producer order survive recreating the store', async 
     store: createFileStore({ directory }), newProducerOrderId: () => 'PO-unwanted',
   });
   assert.deepEqual(again.producerOrder, producerOrder);
+});
+
+test('confirmed order and producer states survive recreating the file store', async (t) => {
+  const directory = await temporaryStore(t);
+  const firstStore = createFileStore({ directory });
+  const order = await createMarketplaceOrder(checkout(), {
+    store: firstStore, now: () => NOW, newOrderId: () => 'ORD-1001',
+  });
+  for (const producerId of ['farm-a', 'farm-b']) {
+    await createProducerOrder({ orderId: order.orderId, producer: { producerId } }, {
+      store: firstStore, newProducerOrderId: () => `PO-${producerId}`,
+    });
+  }
+  await applyOrderOutcome({ orderId: order.orderId, outcome: CONFIRMED }, { store: firstStore });
+
+  const restarted = createFileStore({ directory });
+  const retriedOrder = await createMarketplaceOrder(checkout(), {
+    store: restarted, now: () => NOW, newOrderId: () => 'ORD-unwanted',
+  });
+  const producerOrders = await Promise.all(['farm-a', 'farm-b'].map(async (producerId) => (
+    (await createProducerOrder({ orderId: order.orderId, producer: { producerId } }, { store: restarted })).producerOrder
+  )));
+
+  assert.equal(retriedOrder.orderStatus, CONFIRMED);
+  assert.ok(producerOrders.every((producerOrder) => producerOrder.producerOrderStatus === CONFIRMED));
 });
 
 test('a changed confirmation remains a conflict after the worker restarts', async (t) => {

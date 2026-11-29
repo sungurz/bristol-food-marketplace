@@ -4,9 +4,11 @@ import { pathToFileURL } from 'node:url';
 import { CamundaApiError, createCamundaClient } from './camunda-stock-worker.js';
 import { createStockSource } from './stock-source.js';
 import { createFileStore } from './order-store.js';
-import { createMarketplaceOrder, createProducerOrder, OrderCreationError } from './order-creation.js';
+import {
+  CANCELLED, CONFIRMED, applyOrderOutcome, createMarketplaceOrder, createProducerOrder, OrderCreationError,
+} from './order-creation.js';
 
-export const ORDER_JOB_TYPES = ['create-marketplace-order', 'create-producer-order'];
+export const ORDER_JOB_TYPES = ['create-marketplace-order', 'create-producer-order', 'b-confirm', 'b-close'];
 
 const FETCH_VARIABLES = {
   'create-marketplace-order': [
@@ -14,6 +16,8 @@ const FETCH_VARIABLES = {
     'stockValidation', 'fulfilmentValidation', 'fulfilmentSelections', 'orderQuote',
   ],
   'create-producer-order': ['orderId', 'producer'],
+  'b-confirm': ['orderId', 'paymentStatus'],
+  'b-close': ['orderId', 'paymentStatus'],
 };
 
 /**
@@ -40,6 +44,18 @@ export async function processOrderJob(job, {
       variables = await createProducerOrder(job.variables, {
         store, ...(newProducerOrderId ? { newProducerOrderId } : {}),
       });
+    } else if (jobType === 'b-confirm') {
+      if (job.variables?.paymentStatus !== 'succeeded') {
+        throw new OrderCreationError('PAYMENT_NOT_SUCCEEDED', 'Only a successful payment can confirm an order.');
+      }
+      variables = await applyOrderOutcome({ orderId: job.variables.orderId, outcome: CONFIRMED }, { store });
+    } else if (jobType === 'b-close') {
+      const paymentStatus = job.variables?.paymentStatus;
+      if (paymentStatus !== undefined && paymentStatus !== 'declined') {
+        throw new OrderCreationError('PAYMENT_NOT_CANCELLABLE',
+          'An order can only be cancelled before payment or after a declined attempt.');
+      }
+      variables = await applyOrderOutcome({ orderId: job.variables.orderId, outcome: CANCELLED }, { store });
     } else {
       throw new Error('Unsupported order job type.');
     }
@@ -84,7 +100,8 @@ export async function runOrderWorker({
 
         for (const job of response.jobs) {
           const outcome = await processOrderJob(job, { client, store, loadProducts, jobType: type });
-          log(`Order job ${job.jobKey} (${type}): ${outcome.status}.`);
+          const orderStatus = outcome.variables?.orderStatus;
+          log(`Order job ${job.jobKey} (${type}): ${outcome.status}${orderStatus ? ` (${orderStatus})` : ''}.`);
           processed = true;
         }
       }

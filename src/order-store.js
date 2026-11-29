@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { link, mkdir, open, readFile, rm } from 'node:fs/promises';
+import { link, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { join, parse, resolve } from 'node:path';
 
 
@@ -73,5 +73,29 @@ export function createFileStore({ directory } = {}) {
     }
   };
 
-  return { get, setIfAbsent };
+  const replace = async (key, value) => {
+    const path = fileFor(key);
+    const json = JSON.stringify({ key, value });
+    if (value === undefined || json === undefined) {
+      throw new TypeError('Order-store values must be JSON-serializable.');
+    }
+    if (await get(key) === undefined) throw new Error('Cannot replace a missing order-store value.');
+
+    const temporary = join(root, `.pending-${randomUUID()}`);
+    try {
+      const handle = await open(temporary, 'wx', 0o600);
+      try {
+        await handle.writeFile(json, 'utf8');
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
+      await rename(temporary, path);
+      return await get(key);
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  };
+
+  return { get, setIfAbsent, replace };
 }

@@ -1,0 +1,62 @@
+S3-03 / issue #50 — local order-state verification
+Agreed PR #61 commit: 13be499a59bf850023ce934032063c2fd1053dc8
+Place tests/issue-50-order-state.test.mjs under the repository root on that commit.
+Command: node --test tests/order-creation.test.js tests/issue-50-order-state.test.mjs
+Scope: order creation and order-state handlers. The separate #51 Camunda run uses the integrated worker and BRFN_STATE_DB.
+
+✔ concurrent confirmation and cancellation at the order-handler boundary (85.7006ms)
+✔ concurrent confirmation and cancellation with a recorded success (85.3604ms)
+✔ pending leaves the parent and both producers awaiting payment (1.245ms)
+✔ unknown leaves the parent and both producers awaiting payment (0.3698ms)
+✔ single-producer order is created awaiting payment with a trusted total (3.8618ms)
+✔ multi-producer order matches the shared sample data (7.7465ms)
+✔ producer orders feed the existing commission calculation (0.5276ms)
+✔ repeated basket lines are combined into one item (0.4068ms)
+✔ prices come from the catalogue, not from the basket (0.3936ms)
+✔ an order is refused if prices changed since the customer saw the quote (0.7065ms)
+✔ an order is refused if quote lines differ despite an unchanged total (0.2281ms)
+✔ a retried order task returns the same order instead of a duplicate (0.3405ms)
+✔ a retry rejects a changed basket instead of silently reusing the existing order (0.487ms)
+✔ a retry rejects changed fulfilment choices, customer or confirmed quote (0.506ms)
+✔ a retry accepts the same confirmed items and selections in a different order (0.3033ms)
+✔ a retried producer-order task returns the same producer order (0.3584ms)
+✔ parallel producer-order tasks, including a duplicate, create one order per producer (0.3151ms)
+✔ parallel runs of the same order task create one order (0.2482ms)
+✔ parallel conflicting confirmations do not both succeed (0.307ms)
+✔ a retry repairs an order whose second save failed, so producer orders find their parent (0.3582ms)
+✔ different checkouts create different orders (0.2302ms)
+✔ changing a returned order does not change the saved one (0.1874ms)
+✔ the default IDs are unique (0.568ms)
+▶ invalid input is rejected with a clear code and nothing is saved
+  ✔ missing checkoutId (0.1411ms)
+  ✔ missing customerId (0.1388ms)
+  ✔ empty basket (0.1385ms)
+  ✔ missing product data (0.0838ms)
+  ✔ item without producer (0.0795ms)
+  ✔ zero quantity (0.0733ms)
+  ✔ fractional quantity (0.0783ms)
+  ✔ unknown product (0.0822ms)
+  ✔ product without price (0.1224ms)
+  ✔ no choice for one producer (0.1028ms)
+  ✔ unknown method (0.0753ms)
+  ✔ bad date (0.0715ms)
+  ✔ stock check failed (0.0559ms)
+  ✔ no stock check result (0.0492ms)
+  ✔ fulfilment check failed (0.0577ms)
+  ✔ no fulfilment check result (0.0469ms)
+  ✔ checkout not confirmed (0.1653ms)
+  ✔ no checkout decision (0.0567ms)
+  ✔ date in the past (0.0809ms)
+  ✔ date exactly now (0.0732ms)
+  ✔ duplicate catalogue record (0.0784ms)
+  ✔ two choices for one producer (0.0963ms)
+✔ invalid input is rejected with a clear code and nothing is saved (3.8087ms)
+✔ producer orders need an existing order that includes the producer (0.339ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 269.8571
