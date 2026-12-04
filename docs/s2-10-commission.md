@@ -1,4 +1,4 @@
-# S2-10 commission calculation
+# Commission calculation and verification
 
 `calculateCommission(producerOrders)` calculates BRFN’s 5% commission after a
 successful payment. For each producer, it takes the existing subtotal in whole
@@ -6,7 +6,7 @@ pence, divides by 20 and rounds to the nearest penny, with half a penny rounding
 up. It subtracts that commission from the subtotal to get the producer payout.
 It returns new producer order objects with the two calculated fields and adds
 the individual commissions into `commissionTotalInPence`. The original order
-details are preserved in the returned objects. [Shared process data](https://github.com/sungurz/bristol-food-marketplace/blob/main/docs/shared-process-data/shared-process-data.md)
+details are preserved in the returned objects. [Shared process data](shared-process-data/shared-process-data.md)
 
 ## Run the tests
 
@@ -25,12 +25,18 @@ node --test tests/calculate-commission.test.mjs
 The two-producer example comes from the team’s sample data. The single-producer
 example uses its farm-a order on its own. The two-producer result reconciles
 because 1140p + 380p + 80p = 1600p. The rounding example produces 51p per
-producer because 5% of 1010p is 50.5p. [Team’s sample order](https://github.com/sungurz/bristol-food-marketplace/blob/main/docs/shared-process-data/order-success.json)
+producer because 5% of 1010p is 50.5p. [Team’s sample order](shared-process-data/order-success-.json)
 
 ## Camunda integration
 
-The calculator is ready for the worker that handles `b-commission`. That service
-task follows **Record successful payment** in the operational BPMN. The worker
-will pass in `producerOrders` and complete its job with the returned variables.
-The current checks exercise the calculator in Node.js. The live Camunda run is
-part of process integration. [Payment BPMN](https://github.com/sungurz/bristol-food-marketplace/blob/main/Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn) · [Integration issue #37](https://github.com/sungurz/bristol-food-marketplace/issues/37)
+The [integrated marketplace worker](integrated-marketplace.md) handles
+`b-commission` after a successful payment. It reads the saved producer orders
+and calculates their allocations. The confirmation step checks that the
+producer subtotals match the confirmed order amount before saving each
+producer's commission and payout.
+
+The automated tests cover single-producer, multi-producer and rounding cases.
+For the £16.00 checkout, the Camunda verification checks the saved payouts
+of £11.40 and £3.80 and the total commission of £0.80. Together these add up
+to the full order amount. See the [Camunda verification report](evidence/issue-54/S3-07%20Full%20Camunda%20Verification.json)
+and [issue #52](https://github.com/sungurz/bristol-food-marketplace/issues/52).
