@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-05T21:40:02.215Z",
+  "scope": "Both actual operational models, seven deployed Forms, real worker polling and an HTTP simulated external service. No service tasks manually completed.",
+  "timerSetting": "PT1S for isolated integration checks; normal default PT30S",
+  "results": [
+    {
+      "scenario": "success-with-amendment",
+      "passed": true,
+      "orderId": "ORD-24529130-52c5-4d1d-bfc0-0b941d855bee",
+      "checkoutInstance": "2251799813685339",
+      "customerInstance": "2251799813685602",
+      "marketplaceInstance": "2251799813685582",
+      "amountInPence": 1600,
+      "commissionInPence": 80,
+      "attempts": 1,
+      "simulatedCharges": 1,
+      "producerNotifications": 2,
+      "stockRemaining": [
+        1,
+        3
+      ]
+    },
+    {
+      "scenario": "decline-then-retry",
+      "passed": true,
+      "orderId": "ORD-1d8fdbbb-77c3-4878-8c46-82d6090bf574",
+      "checkoutInstance": "2251799813685875",
+      "customerInstance": "2251799813686042",
+      "marketplaceInstance": "2251799813686022",
+      "amountInPence": 1600,
+      "commissionInPence": 80,
+      "attempts": 2,
+      "simulatedCharges": 1,
+      "producerNotifications": 2,
+      "stockRemaining": [
+        1,
+        3
+      ]
+    },
+    {
+      "scenario": "decline-then-cancel",
+      "passed": true,
+      "orderStatus": "cancelled",
+      "paymentAttempts": 1,
+      "simulatedCharges": 0,
+      "stockUnchanged": true
+    },
+    {
+      "scenario": "outage-and-worker-restart",
+      "passed": true,
+      "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+      "checkoutInstance": "2251799813686825",
+      "customerInstance": "2251799813686991",
+      "marketplaceInstance": "2251799813686971",
+      "amountInPence": 1600,
+      "commissionInPence": 80,
+      "attempts": 1,
+      "simulatedCharges": 1,
+      "producerNotifications": 2,
+      "stockRemaining": [
+        1,
+        3
+      ],
+      "paymentAudit": {
+        "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+        "history": [
+          {
+            "sequence": 1,
+            "occurredAt": "2026-12-05T21:38:21.358Z",
+            "action": "attempt_created",
+            "requestId": "SUB-2251799813687027",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "pending",
+            "paymentReference": null,
+            "paymentProvider": "simulated"
+          },
+          {
+            "sequence": 2,
+            "occurredAt": "2026-12-05T21:38:22.175Z",
+            "action": "provider_call_started",
+            "requestId": "2251799813687078",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "pending",
+            "paymentReference": null,
+            "paymentProvider": "simulated",
+            "operation": "submit"
+          },
+          {
+            "sequence": 3,
+            "occurredAt": "2026-12-05T21:38:22.180Z",
+            "action": "provider_result_recorded",
+            "requestId": "2251799813687078",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "unknown",
+            "paymentReference": null,
+            "paymentProvider": "simulated",
+            "operation": "submit",
+            "fromStatus": "pending",
+            "httpStatus": 503,
+            "error": {
+              "code": "SANDBOX_HTTP_503",
+              "message": "Sandbox returned HTTP 503."
+            }
+          },
+          {
+            "sequence": 4,
+            "occurredAt": "2026-12-05T21:38:26.716Z",
+            "action": "provider_call_started",
+            "requestId": "2251799813687122",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "unknown",
+            "paymentReference": null,
+            "paymentProvider": "simulated",
+            "operation": "query"
+          },
+          {
+            "sequence": 5,
+            "occurredAt": "2026-12-05T21:38:26.725Z",
+            "action": "provider_result_recorded",
+            "requestId": "2251799813687122",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "unknown",
+            "paymentReference": null,
+            "paymentProvider": "simulated",
+            "operation": "query",
+            "fromStatus": "unknown",
+            "httpStatus": 200
+          },
+          {
+            "sequence": 6,
+            "occurredAt": "2026-12-05T21:38:29.500Z",
+            "action": "provider_call_started",
+            "requestId": "2251799813687167",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "unknown",
+            "paymentReference": null,
+            "paymentProvider": "simulated",
+            "operation": "query"
+          },
+          {
+            "sequence": 7,
+            "occurredAt": "2026-12-05T21:38:29.502Z",
+            "action": "provider_result_recorded",
+            "requestId": "2251799813687167",
+            "orderId": "ORD-f4e439fd-a0a0-4364-8004-df7b09fe97c6",
+            "paymentAttemptId": "ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "amountInPence": 1600,
+            "paymentStatus": "succeeded",
+            "paymentReference": "SIM-ATT-cbffc406f064922a07d192d4af1a2e2e",
+            "paymentProvider": "simulated",
+            "operation": "query",
+            "fromStatus": "unknown",
+            "httpStatus": 200
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "notification-recovery",
+      "passed": true,
+      "orderId": "ORD-760dd19c-deec-4d52-8e66-a81d8d6a6c92",
+      "checkoutInstance": "2251799813687339",
+      "customerInstance": "2251799813687508",
+      "marketplaceInstance": "2251799813687488",
+      "amountInPence": 1600,
+      "commissionInPence": 80,
+      "attempts": 1,
+      "simulatedCharges": 1,
+      "producerNotifications": 2,
+      "stockRemaining": [
+        1,
+        3
+      ]
+    },
+    {
+      "scenario": "invalid-card-then-retry",
+      "passed": true,
+      "orderId": "ORD-92bd8fce-c279-4dc8-8340-e99de76cf259",
+      "checkoutInstance": "2251799813687799",
+      "customerInstance": "2251799813687989",
+      "marketplaceInstance": "2251799813687969",
+      "amountInPence": 1600,
+      "commissionInPence": 80,
+      "attempts": 1,
+      "simulatedCharges": 1,
+      "producerNotifications": 2,
+      "stockRemaining": [
+        1,
+        3
+      ]
+    },
+    {
+      "scenario": "checkout-cancel",
+      "passed": true,
+      "orders": 0,
+      "paymentProcesses": 0
+    },
+    {
+      "scenario": "retry-limit",
+      "passed": true,
+      "orderStatus": "cancelled",
+      "paymentAttempts": 3,
+      "simulatedCharges": 0,
+      "stockUnchanged": true
+    },
+    {
+      "scenario": "amendment-cancel",
+      "passed": true,
+      "orders": 0,
+      "paymentProcesses": 0,
+      "inventoryDeductions": 0
+    },
+    {
+      "scenario": "arrangement-cancel",
+      "passed": true,
+      "orders": 0,
+      "paymentProcesses": 0,
+      "inventoryDeductions": 0
+    },
+    {
+      "scenario": "changed-stock-before-order",
+      "passed": true,
+      "orders": 0,
+      "paymentProcesses": 0,
+      "inventoryDeductions": 0,
+      "stockRecheckedBeforeOrder": true
+    }
+  ],
+  "sourceFiles": {
+    "Diagrams/Customer checkout and order preparation.bpmn": "b89651ac324f93ab08cc0f9a240b09300b8ff6f7413828970a4e2d2e45fe1ed7",
+    "Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn": "d3d660dca5a1af9edbd1f4e2e03245730b072b372841818e8a60c09712b799c9",
+    "forms/brfn-checkout-amend.form": "c0c997db869afd26c26871d8d090d07d348e844db5236cf66d4e56f51861ef92",
+    "forms/brfn-checkout-fulfilment.form": "c2e3f02a366d49f4a108e766dbb07733d6b28916ff48844ec1419cff24dbb54b",
+    "forms/brfn-checkout-review.form": "4edd046f754f418ff424ef2b32cb242828ee086eedb28471a11048eb30282ccd",
+    "forms/brfn-checkout-stock-recovery.form": "ae18e74d3209163d78047f339e163daa7e4fd1c61a0d798721674996c33b309f",
+    "forms/form_1.form": "32daba1b64a493ec297c48bd5310690561670742fe80d13abd9efe32a0316b8c",
+    "forms/form_2.form": "a7fcde37cb537f29b539f90a91a851139e78a3c66933efb555933a350cabdf43",
+    "forms/form_3.form": "fc2da0f5e9bfb9eddc144843b3a4996d92c553351e5a865cc428cf2e6d4663d8",
+    "src/payment-integration.js": "c0315a51424353b3eae92fd6816de852c622163f96b8f7ffe6da3465dc7835b0",
+    "src/camunda-marketplace-worker.js": "a880b6326bdc0ffcf6c3c686634ac17110a0553b9961ae43532b27501bc0d036",
+    "src/sandbox-service.js": "cac31b7b2d91a29e5b1c7b3730ff87514d2a5c80860988a5ea47c329597ef6d2",
+    "src/payment-follow-up.js": "9e695daaa5d38050c33ab7d6e35c3cbb3b551a6bc39d8ec4063f82158fd869a6",
+    "src/camunda-follow-up-worker.js": "6f701364fb6963da236cb63416cd2004b5bcf1dd38f3d81bbf7d18c4e36f3807",
+    "src/payment-audit.js": "c1673dea2cce2c765bc3d1ade342b2f94cfd2d8bfc6fc201d368f7a394b113dd",
+    "scripts/check-integrated-camunda.js": "aa4cff2fb0efe19a2a3728272f8f4755e54a94bcb3ac3175d5617f689bc39110"
+  }
+}
