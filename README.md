@@ -1,12 +1,11 @@
-## Connected checkout and payment - Sprint 3
+# Bristol Regional Food Network marketplace
 
-The operational checkout and payment models are now connected, including Forms, HTTP simulated card/payment services, commission, inventory and producer notifications. **176 automated tests and eleven end-to-end Camunda scenarios passed**, plus a successful run using the separate CLI worker/service and ordinary process IDs.
+Checkout splits a customer's basket into one order per producer. The connected payment process uses a simulated card service, calculates commission, updates stock and sends each producer their part of the confirmed order.
 
-Start with the [complete setup and demonstration guide](docs/integrated-marketplace.md) and [recorded results](docs/evidence/sprint3-full-integration-results-2026-11-29.json). Deploy with `node scripts/deploy-marketplace.js`, run `node src/sandbox-service.js` and `node src/camunda-marketplace-worker.js` using the shared database, then start with `node scripts/start-checkout.js`.
-
-Review branch: `sprint-3/stock-and-payment-follow-up`. This implementation is for team review; a GitHub publication is separate from formal assessment submission.
-
-[View the numbered demonstration screenshots](docs/demo/sprint3/screenshots/).
+- [Run the marketplace locally](docs/integrated-marketplace.md) for setup, deployment and a test order.
+- Open the [checkout diagram](Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn) and [payment and confirmation diagram](Diagrams/S2-04_Payment_and_Order_Confirmation_Operational.bpmn) in Camunda Modeler.
+- See the [test and defect log](docs/s3-08-testing-and-defects.md) and [9 December integration results](docs/evidence/issue-55/checkout-regression-2026-12-09.json).
+- [View the numbered demonstration screenshots](docs/demo/sprint3/screenshots/).
 
 ## Team roles and responsibilities
 
@@ -27,7 +26,7 @@ and be able to explain the submitted artefacts.
 
 ## Sprint 2 checkout model
 
-The [checkout and order-preparation model](Diagrams/Customer%20checkout%20and%20order%20preparation.bpmn), [image preview](Diagrams/Customer%20checkout%20and%20order%20preparation.png) and [reading guide](docs/checkout-order-preparation.md) cover issue #29. The guide records validation, connection settings, remaining integration work and contribution information. This model is separate from the stock-validation code in PR #42.
+The [image preview](Diagrams/Customer%20checkout%20and%20order%20preparation.png) and [reading guide](docs/checkout-order-preparation.md) explain the checkout diagram from issue #29, including its worker settings and stock checks.
 
 ## Project management approach
 

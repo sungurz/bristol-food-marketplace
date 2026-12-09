@@ -10,7 +10,7 @@
     <bpmn:messageFlow id="Flow_00blina" sourceRef="Activity_1pb3w7u" targetRef="Participant_018pc26"/>
   </bpmn:collaboration>
   <bpmn:process id="Process_1pnlr6v" name="Customer checkout and order preparation" isExecutable="true">
-    <bpmn:documentation>Checkout and order preparation. Corrected locally on 8 November 2026 while preserving the handmade layout. Form identifiers and worker settings follow the checkout reference contract. The four Form resources, registered workers, trusted data source and payment integration must be supplied and tested by the team. This model has not been deployed or run end to end. Stock validation is read only; all created order records await payment.</bpmn:documentation>
+    <bpmn:documentation>Checkout checks the basket against current stock, collects each producer's delivery or collection arrangement, and asks the customer to confirm. It checks stock again before creating the main order and producer orders. The payment handoff starts the customer and marketplace payment processes for the same order. Stock is deducted after successful payment.</bpmn:documentation>
     <bpmn:laneSet id="LaneSet_0pvyzpy">
       <bpmn:lane id="Lane_11p6v2k" name="Customer">
         <bpmn:flowNodeRef>Activity_0zlu9c3</bpmn:flowNodeRef>
@@ -61,13 +61,13 @@
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_069xhs1" sourceRef="Activity_0zlu9c3" targetRef="Gateway_1fcmivw"/>
     <bpmn:userTask id="Activity_0h2fwdj" name="Read problems and&#10;change the basket">
-      <bpmn:documentation>Display normal basket item errors and update basket. Remove or change unavailable/short-stock items. The form cannot edit authoritative stock data. Rechecking is mandatory. Returning here from final review also invalidates previous fulfilment and confirmation choices; the subsequent preparation task rebuilds options and quote. This reference names the Form; the Form resource is a separate implementation deliverable.</bpmn:documentation>
+      <bpmn:documentation>The customer changes quantities for existing items. A quantity of zero removes that line. Removing every item or choosing Cancel checkout ends the process. Otherwise, stock is checked again and the producer choices and quote are rebuilt.</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:formDefinition formId="brfn-checkout-amend" bindingType="deployment"/>
         <zeebe:userTask/>
         <zeebe:ioMapping>
-          <zeebe:output source="= basket" target="basket"/>
-          <zeebe:output source="=cancelCheckout" target="cancelCheckout"/>
+          <zeebe:output source="= cancelCheckout = true or count(basket.items[item.quantity != 0]) = 0" target="cancelCheckout"/>
+          <zeebe:output source="= basket.items[item.quantity != 0]" target="basket.items"/>
         </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0o7qkm1</bpmn:incoming>

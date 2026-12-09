@@ -1,7 +1,5 @@
 # Running the connected checkout and payment processes
 
-29 November 2026. Review branch: `sprint-3/stock-and-payment-follow-up`. See the branch/PR for GitHub publication status; formal assessment submission is separate.
-
 See the [numbered demonstration screenshots](demo/sprint3/screenshots/) for saved views of the process.
 
 Both operational diagrams now run together: checkout creates the saved order, starts the customer and marketplace payment processes, and passes the same order ID and trusted amount to both. The marketplace calls a separate HTTP simulation for card checks, payment and producer notifications. Existing stock, fulfilment, order creation, commission and follow-up components are reused.
@@ -75,7 +73,7 @@ Each message contains only that producer's items, arrangement and allocation. No
 
 | Scenario | How to demonstrate it | Expected result |
 |---|---|---|
-| Unavailable stock | Start with [the shortage basket](../examples/sprint3-stock-shortage.json), then change five apples to two or remove them | The changed basket is checked and its producer choices/quote are rebuilt |
+| Unavailable stock | Start with [the shortage basket](../examples/sprint3-stock-shortage.json). Change five apples to two, or enter zero to remove them. | Remaining items are checked again and the producer choices and quote are rebuilt. Removing every item ends checkout before an order is created. |
 | Invalid preparation time | Choose a time less than 48 hours ahead | Return to the arrangement form with an error; no order/payment |
 | Payment declined | Choose **Decline**, then retry with **Approve** | Same order, new attempt, one successful simulated charge |
 | Cancel after decline | Leave retry unchecked and complete the retry form | Overall and producer orders cancelled; no stock deduction/messages |
@@ -101,9 +99,7 @@ node scripts/check-integrated-camunda.js
 
 The full integration check deploys copies of the **actual two operational models and all seven Forms**, changing only process/job/message identifiers for isolation. It starts the real worker polling loop and calls the HTTP simulation. It completes customer tasks through the Camunda API, while every service task is executed by its implementation. It does not insert positive validation results or manually complete service jobs. Temporary runtime databases are removed afterwards; completed Camunda run records remain inspectable.
 
-The latest local verification passed 176 automated tests and eleven complete engine scenarios: amendment/success (including an invalid preparation time), decline/retry, decline/cancel, outage with worker restart, notification recovery, invalid-card retry, cancellation before order creation, retry exhaustion, cancellation from amendment and arrangement forms, and a stock change between review and order creation. A further earlier successful purchase used the separate service/worker CLI entry points and ordinary process IDs. The payment forms were rendered independently to verify retry availability and the displayed order/amount.
-
-See [recorded integration evidence](evidence/sprint3-full-integration-results-2026-11-29.json). The previous 160-test/six-scenario result describes the earlier component version; it remains a historical record.
+The [9 December regression run](evidence/issue-55/checkout-regression-2026-12-09.json) covers checkout through payment, including invalid cards, payment declines, a service outage, notification recovery and cancellation. It also checks removing a basket item, removing the entire basket, and updating the customer's card status after a successful retry. Earlier results are available in the [5 December test log](s3-08-testing-and-defects.md) and the [November integration record](evidence/sprint3-full-integration-results-2026-11-29.json).
 
 ## Component and shared-data contract
 

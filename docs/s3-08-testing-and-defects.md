@@ -139,14 +139,14 @@ automated and integrated test scenarios.
 |---|---|
 | Scenario | Invalid card followed by successful retry |
 | Reproduction | Submit an invalid sandbox card, select retry, submit a valid card and inspect both completed process instances |
-| Expected result | If cardValid represents the latest validation outcome, both processes should reflect the successful retry |
-| Actual result | Customer process retains cardValid=false while the marketplace process records cardValid=true |
+| Expected result | Both processes report the result of the latest completed card check. A card can pass validation and the payment can still decline. |
+| Original result (5 December) | Customer process retained cardValid=false while the marketplace recorded cardValid=true |
 | Customer instance | 2251799813687989 |
 | Marketplace instance | 2251799813687969 |
 | Severity | Low — provisional |
 | Impact | Potentially misleading customer-side process data; no observed impact on payment or order confirmation |
-| Status | Open for review |
-| Follow-up | Confirm intended variable semantics with the payment implementation owner |
+| Status | Fixed and retested on 9 December. The decline and confirmation messages carry the marketplace's card-check result back to the customer. |
+| Retest | Invalid card: customer saw false and no charge occurred. Valid retry: both processes showed true and one charge occurred. Customer instance `2251799814414551`, marketplace instance `2251799814414531`. [Camunda results](evidence/issue-55/checkout-regression-2026-12-09.json) |
 
 The deliberately introduced payment service outage
 and producer notification failure were expected test
@@ -166,8 +166,7 @@ Both recovery scenarios passed.
   independently triggered through Camunda.
 - The integration tests used simulated payment and
   notification services, not production services.
-- The card validation variable observation requires
-  clarification from the payment implementation owner.
+- The 9 December regression check also covers a valid card followed by a payment decline. The customer's card status stays true while payment is declined.
 
 ## 8. Visual Evidence
 
@@ -191,8 +190,7 @@ All 189 automated tests and 11 integrated Camunda
 scenarios passed. No confirmed blocking defects were
 identified in the tested demonstration paths.
 
-One potential non-blocking variable consistency issue
-was identified and recorded for review.
+The 5 December run identified DEF-01. The 9 December retest passed all 189 component tests and 12 Camunda scenarios, including removal of the entire basket before payment. In the rendered amendment form, an existing quantity can be changed or set to zero, and negative quantities fail validation.
 
 Before closing Issue #55, the remaining integrated
 duplicate-request and boundary coverage should be

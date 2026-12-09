@@ -243,7 +243,8 @@ export function createIntegrationHandlers({ client, store, sandboxUrl = 'http://
       const record = attemptFor(job.variables);
       if (record.paymentStatus !== 'declined') fail('PAYMENT_NOT_DECLINED', 'Notify a decline only for a declined attempt.');
       const remaining = Math.max(0, maxAttempts - store.get(`order-attempts:${record.orderId}`).length);
-      return customerNotice('Decline', job, { paymentStatus: 'declined', canRetry: remaining > 0, paymentAttemptsRemaining: remaining, retryPayment: false });
+      return customerNotice('Decline', job, { cardValid: job.variables.cardValid, paymentStatus: 'declined',
+        canRetry: remaining > 0, paymentAttemptsRemaining: remaining, retryPayment: false });
     },
     async 'b-close'(job) {
       return store.transaction((tx) => {
@@ -265,6 +266,7 @@ export function createIntegrationHandlers({ client, store, sandboxUrl = 'http://
       const order = savedOrder(store, job.variables.orderId);
       if (order.orderStatus !== 'confirmed' || !store.get(`inventory-deduction:${order.orderId}`)) fail('ORDER_NOT_READY', 'Confirm the paid order and inventory before customer confirmation.');
       return customerNotice('ConfirmationConfirmed', job, { orderId: order.orderId, orderStatus: 'confirmed',
+        cardValid: job.variables.cardValid,
         amountInPence: order.amountInPence, amountInPounds: order.amountInPence / 100,
         producerOrders: savedProducerOrders(store, order), paymentReference: order.paymentReference });
     },

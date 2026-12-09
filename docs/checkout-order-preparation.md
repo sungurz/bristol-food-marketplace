@@ -15,7 +15,7 @@ The diagram filename, process name and main-pool label now consistently identify
 
 Customer actions are in the left lane and marketplace computer tasks in the right lane.
 
-1. Check the basket's products and combined requested quantities against fresh, trusted stock data. A shortage or unavailable item requires a basket amendment and a fresh check.
+1. Check products and requested quantities against current stock. On the amendment form, customers can change a quantity or enter zero to remove an item. Removing every item ends checkout. Any remaining items go through stock validation again.
 2. Identify each producer and the supported delivery or collection choices.
 3. Let the customer choose arrangements for each producer. The amendment and arrangement forms also allow cancellation before an order is created; their cancel gateways bypass further validation.
 4. Validate those arrangements and the minimum 48-hour preparation time. Rejected arrangements return to the customer's choices.
@@ -27,7 +27,7 @@ The initial stock task's interrupting boundary catches `STOCK_CHECK_UNAVAILABLE`
 
 The empty payment pool deliberately leaves the other process's internal work to [#30](https://github.com/sungurz/bristol-food-marketplace/issues/30). That process owns payment outcomes, commission, inventory updates and producer notifications. No stock is reserved or deducted by this checkout validation step.
 
-## Connection settings and remaining work
+## Connection settings
 
 | Task | Job type |
 |---|---|

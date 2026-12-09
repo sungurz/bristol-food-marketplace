@@ -1,7 +1,7 @@
 {
   "components": [
     {
-      "text": "### Some items need changing\nWe can not fill your basket as it is. Check the problems below, then change the quantity or remove the item with ×. We will check stock again.\n\nTo add a different product, cancel checkout and go back to the shop.",
+      "text": "### Change your basket\nCheck any problems below, then enter the quantity you want to keep. Enter 0 to remove an item. If you remove every item, checkout ends without creating an order.\n\nTo add a different product, cancel checkout and go back to the shop.",
       "type": "text",
       "layout": {
         "row": "Row_0fj2v3e",
@@ -46,10 +46,7 @@
           },
           "id": "Field_0iu4xa1",
           "key": "producerId",
-          "readonly": true,
-          "validate": {
-            "required": true
-          }
+          "readonly": true
         },
         {
           "label": "Product",
@@ -60,10 +57,7 @@
           },
           "id": "Field_0za4wht",
           "key": "productId",
-          "readonly": true,
-          "validate": {
-            "required": true
-          }
+          "readonly": true
         },
         {
           "label": "Quantity",
@@ -76,17 +70,17 @@
           "key": "quantity",
           "validate": {
             "required": true,
-            "min": "1"
+            "min": "0"
           },
           "decimalDigits": 0,
           "increment": "1",
-          "description": "Whole numbers only."
+          "description": "Enter a whole number. Use 0 to remove this item."
         }
       ],
       "showOutline": true,
       "isRepeating": true,
-      "allowAddRemove": true,
-      "defaultRepetitions": 1,
+      "allowAddRemove": false,
+      "defaultRepetitions": 0,
       "type": "dynamiclist",
       "layout": {
         "row": "Row_1se968p",

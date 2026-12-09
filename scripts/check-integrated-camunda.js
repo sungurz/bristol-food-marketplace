@@ -114,11 +114,16 @@ async function context(name, notificationFailures = {}) {
   return ctx;
 }
 async function review(ctx, { amend = false, invalidTime = false } = {}) {
+  const unavailableItem = { producerId: 'farm-b', productId: 'seasonal-box', quantity: 1 };
   const result = await api('POST', '/process-instances', { processDefinitionId: ctx.checkoutPid,
     variables: { checkoutId: ctx.checkoutId, customerId: 'DEMO-CUSTOMER', basket: amend
-      ? { items: [{ ...basket.items[0], quantity: 5 }, basket.items[1]] } : basket } });
+      ? { items: [{ ...basket.items[0], quantity: 5 }, basket.items[1], unavailableItem] } : basket } });
   ctx.checkoutKey = result.processInstanceKey; instances.add(ctx.checkoutKey);
-  if (amend) await complete(await task(ctx.checkoutKey, 'Activity_0h2fwdj'), { basket });
+  if (amend) {
+    await complete(await task(ctx.checkoutKey, 'Activity_0h2fwdj'), {
+      basket: { items: [...basket.items, { ...unavailableItem, quantity: 0 }] }, cancelCheckout: false,
+    });
+  }
   const choices = (hours) => basket.items.map(({ producerId }) => ({ producerId, fulfilmentMethod: 'collection', scheduledFor: new Date(Date.now() + hours * 3600000).toISOString() }));
   if (invalidTime) {
     await complete(await task(ctx.checkoutKey, 'Activity_11xwvm2'), { fulfilmentSelections: choices(24) });
@@ -168,6 +173,8 @@ async function success(ctx) {
   assert.equal(main.followUpStatus, 'completed'); assert.equal(main.producerNotificationResults.length, 2);
   assert.equal(main.commissionTotalInPence, 80); assert.equal(customer.orderId, order.orderId);
   assert.equal(customer.orderStatus, 'confirmed'); assert.equal(customer.amountInPence, 1600);
+  assert.equal(main.cardValid, true);
+  assert.equal(customer.cardValid, true);
   await ctx.handlers['handoff-payment']({ jobKey: 'repeat-handoff', variables: { orderId: order.orderId } });
   assert.equal(ctx.store.list('payment-handoff:').length, 2);
   let paymentAudit;
@@ -188,11 +195,11 @@ async function success(ctx) {
 
 try {
   await api('GET', '/topology');
-  for (const name of ['success-with-amendment', 'decline-then-retry', 'decline-then-cancel', 'outage-and-worker-restart', 'notification-recovery', 'invalid-card-then-retry', 'checkout-cancel', 'retry-limit', 'amendment-cancel', 'arrangement-cancel', 'changed-stock-before-order']) {
+  for (const name of ['success-with-amendment', 'decline-then-retry', 'decline-then-cancel', 'outage-and-worker-restart', 'notification-recovery', 'invalid-card-then-retry', 'checkout-cancel', 'retry-limit', 'amendment-cancel', 'arrangement-cancel', 'remove-entire-basket', 'changed-stock-before-order']) {
     const ctx = await context(name, name === 'notification-recovery' ? { 'farm-b': 1 } : {});
     try {
       let detail;
-      if (['amendment-cancel', 'arrangement-cancel', 'changed-stock-before-order'].includes(name)) {
+      if (['amendment-cancel', 'arrangement-cancel', 'remove-entire-basket', 'changed-stock-before-order'].includes(name)) {
         if (name === 'changed-stock-before-order') {
           const reviewTask = await review(ctx);
           const changed = ctx.store.get(INVENTORY_KEY).map((product) => product.productId === 'apples'
@@ -205,11 +212,14 @@ try {
           await complete(await task(ctx.checkoutKey, 'Activity_0h2fwdj'), { cancelCheckout: true });
         } else {
           const started = await api('POST', '/process-instances', { processDefinitionId: ctx.checkoutPid,
-            variables: { checkoutId: ctx.checkoutId, customerId: 'DEMO-CUSTOMER', basket: name === 'amendment-cancel'
-              ? { items: [{ ...basket.items[0], quantity: 5 }, basket.items[1]] } : basket } });
+            variables: { checkoutId: ctx.checkoutId, customerId: 'DEMO-CUSTOMER', basket: name === 'arrangement-cancel'
+              ? basket : { items: [{ ...basket.items[0], quantity: 5 }, basket.items[1]] } } });
           ctx.checkoutKey = started.processInstanceKey; instances.add(ctx.checkoutKey);
-          const element = name === 'amendment-cancel' ? 'Activity_0h2fwdj' : 'Activity_11xwvm2';
-          await complete(await task(ctx.checkoutKey, element), { cancelCheckout: true });
+          const element = name === 'arrangement-cancel' ? 'Activity_11xwvm2' : 'Activity_0h2fwdj';
+          const edits = name === 'remove-entire-basket'
+            ? { basket: { items: basket.items.map(item => ({ ...item, quantity: 0 })) }, cancelCheckout: false }
+            : { cancelCheckout: true };
+          await complete(await task(ctx.checkoutKey, element), edits);
         }
         await completed(ctx.checkoutKey);
         assert.equal(ctx.store.list('checkout:').length, 0);
@@ -229,6 +239,7 @@ try {
           const retries = name === 'retry-limit' ? 3 : 1;
           for (let attempt = 1; attempt <= retries; attempt++) {
             const retry = await task(ctx.customerKey, 'Activity_1ebiuin');
+            assert.equal((await variables(ctx.customerKey)).cardValid, true);
             assert.equal(ctx.store.get(`checkout:${ctx.checkoutId}`).orderStatus, 'awaiting_payment');
             assert.equal(ctx.store.list('inventory-deduction:').length, 0);
             const willRetry = name !== 'decline-then-cancel';
@@ -250,7 +261,9 @@ try {
         } else {
           if (name === 'invalid-card-then-retry') {
             await submitPayment(payment, 'approve', 'test-card-invalid');
-            await complete(await task(ctx.customerKey, 'Activity_1ebiuin'), { retryPayment: true });
+            const retry = await task(ctx.customerKey, 'Activity_1ebiuin');
+            assert.equal((await variables(ctx.customerKey)).cardValid, false);
+            await complete(retry, { retryPayment: true });
             assert.equal(ctx.providerStore.list('sandbox-payment:').length, 0);
             await submitPayment(await task(ctx.customerKey, 'Activity_14zjjul'));
           } else await submitPayment(payment, name === 'outage-and-worker-restart' ? 'outage' : 'approve');

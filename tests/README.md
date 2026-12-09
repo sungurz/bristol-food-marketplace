@@ -2,7 +2,7 @@
 
 ## Complete integration checks
 
-`node --test` now passes 176 automated tests. `node scripts/check-integrated-camunda.js` checks eleven complete journeys through both operational models, seven Forms and the HTTP simulation. See the [current guide](../docs/integrated-marketplace.md).
+Run `node --test` for the component tests. With Camunda running, `node scripts/check-integrated-camunda.js` exercises the two operational diagrams, seven forms and the simulated external service. See the [setup guide](../docs/integrated-marketplace.md) and [recorded scenarios](../docs/evidence/issue-55/checkout-regression-2026-12-09.json).
 
 Sprint 3 adds `payment-follow-up.test.js` for confirmed orders, inventory, duplicate signals, restarts, concurrent purchases, producer-specific delivery and failed notifications. Run `node scripts/check-sprint3-camunda.js` for actual checkout routing and the scoped follow-up engine checks. See [the guide](../docs/sprint3-stock-and-follow-up.md) for scope and remaining team integration.
 

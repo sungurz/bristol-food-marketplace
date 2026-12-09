@@ -80,7 +80,7 @@ The strategic BPMN is a high-level business model; the operational BPMNs provide
 | i* SD | Four actors and their stakeholder dependencies retained. Weekly Payment and wider case-study goals remain legitimate requirements, even where not implemented in Task 1. | The reviewed editable SD source still labels the actor *BFRN Marketplace*. This is a minor naming inconsistency, not a change in actor identity or behaviour. Correct it and export both source and image if the team agrees; the correction is not claimed as completed. |
 | i* SR | Core checkout, payment, commission, notification and producer goals are represented. Visual inspection did not establish a confirmed direction mismatch, but the Sprint 2 concern about *Delivery/collection details* and *Payment Request* remains open until the shared dependencies are checked against the editable SR source with its author. | BRFN's 48-hour validation and post-payment inventory update are not explicit as separate SR tasks; both are represented in the operational BPMNs and code. Only the SR image is available in the reviewed repository. Request the editable source and agree whether to add these elements with its author; completion is not yet confirmed. |
 | Operational checkout | Stock recovery, amendment, fulfilment validation, checkout cancellation, final recheck, order split and handoff are consistent with the tested paths. | The handoff is modelled as a send task to the payment diagram. The worker starts both payment processes through the Camunda REST API with the order ID as business ID, with persisted start records to prevent duplicate starts. If acceptance cannot be established, a `PAYMENT_HANDOFF_UNCERTAIN` incident requires reconciliation. This explains the plain start events in the payment processes. |
-| Operational payment | Card validation, same-order retry, cancellation acknowledgement, same-attempt reconciliation, commission, inventory and per-producer notifications are represented. | DEF-01 remains open for clarification (provisional low severity). Permanent failures and paid-stock shortages require operational intervention. Non-executable provider and producer pools describe external behaviour rather than deployed Camunda processes. |
+| Operational payment | Card validation, same-order retry, cancellation acknowledgement, same-attempt reconciliation, commission, inventory and per-producer notifications are represented. | The [DEF-01 retest](s3-08-testing-and-defects.md#6-defect-log) records the corrected customer card status. Permanent failures and paid-stock shortages require operational intervention. The provider and producer pools describe external behaviour. |
 
 #### Strategic BPMN changes shown during Sprint 3 review
 
@@ -144,7 +144,7 @@ These requirements are retained in the strategic analysis but are not treated as
 | Consideration | Design decision and evidence | Evaluation and action |
 | --- | --- | --- |
 | Reliability and accountability (BCS, n.d.) | Persistent orders, attempts, audit events and notification IDs support investigation; IT-04 and IT-05 exercise recovery. | Assign ownership for incidents, unresolved payments and failed notifications. Set escalation thresholds, monitoring, access-controlled logs and recovery procedures. |
-| Competence and integrity | Issue #55 records 189 passing automated tests, 11 integration scenarios, evidence and DEF-01. | Passing tests do not establish absence of all defects. The customer-side `cardValid` remains false after a successful retry in the observed scenario, while the marketplace value is true; clarify intended semantics, correct if necessary and regression-test. Record remaining coverage gaps. |
+| Competence and integrity | Issue #55 records the original tests and DEF-01. The [9 December regression run](evidence/issue-55/checkout-regression-2026-12-09.json) checks the corrected retry result. | The customer and marketplace both record the latest validation outcome after retry. Remaining test limitations are recorded in the [test log](s3-08-testing-and-defects.md#7-testing-limitations). |
 | Responsible development and maintainability | Shared component interfaces, separate simulation service, version control and model traceability support reuse. | Coordinate changes with implementation owners, preserve test evidence, acknowledge AI and other external assistance, and distinguish verified behaviour from intended behaviour. |
 
 ## 5. Task 2 integration and reuse
@@ -188,10 +188,10 @@ The final Task 2 architecture should be assessed against its own brief before co
 - Efe: check the saved strategic BPMN and matching PNG in Camunda Modeler, confirm the retry loop and agree how to represent the Customer cancellation outcome.
 - Efe / SD owner: confirm whether the minor actor naming correction is made; if changed, export both SD source and image.
 - SR owner, coordinated by Efe: provide the editable SR source, check the outstanding dependency directions and agree whether to represent the 48-hour and inventory-update responsibilities explicitly. Record the outcome, including any agreed deferral.
-- Payment implementation owner, coordinated under Issue #55: clarify DEF-01 and record the fix/retest or agreed follow-up. No resolution is claimed here.
+- Issue #55 records the [fix and retest for DEF-01](s3-08-testing-and-defects.md#6-defect-log).
 - Efe: review the document and references, verify the final changed files, record teammate agreement and commit the reviewed artefacts. Do not claim closure of #56 until the acceptance criteria are satisfied or remaining differences are explicitly agreed.
 
-No new operational test run is claimed for this documentation update. The test results are those recorded in Issue #55 on 5 December 2026. If executable files change, assess the affected tests and rerun them before relying on the earlier results.
+The original review uses the 5 December results from Issue #55. The [9 December regression run](evidence/issue-55/checkout-regression-2026-12-09.json) covers the subsequent card-status and basket-amendment fixes.
 
 ## References
 
