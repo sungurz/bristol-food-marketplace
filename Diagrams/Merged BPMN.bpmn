@@ -72,28 +72,23 @@
       <bpmn:outgoing>Flow_1u8gcpj</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="Flow_1u8gcpj" sourceRef="Event_0fp8p7n" targetRef="Activity_0e66ni3" />
-    <bpmn:exclusiveGateway id="Gateway_0rl99vi">
+    <bpmn:sequenceFlow id="Flow_042hen6" sourceRef="Activity_0e66ni3" targetRef="Activity_1oehbyt" />
+    <bpmn:task id="Activity_1oehbyt" name="Check stock, 48h rule and review checkout">
       <bpmn:incoming>Flow_042hen6</bpmn:incoming>
-      <bpmn:incoming>Flow_1k5iszr</bpmn:incoming>
-      <bpmn:outgoing>Flow_19k6tju</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:sequenceFlow id="Flow_042hen6" sourceRef="Activity_0e66ni3" targetRef="Gateway_0rl99vi" />
-    <bpmn:task id="Activity_1oehbyt" name="Check stock and review checkout">
-      <bpmn:incoming>Flow_19k6tju</bpmn:incoming>
       <bpmn:outgoing>Flow_1j4zu55</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:sequenceFlow id="Flow_19k6tju" sourceRef="Gateway_0rl99vi" targetRef="Activity_1oehbyt" />
     <bpmn:task id="Activity_1sqdwbf" name="Create order + producer parts">
       <bpmn:incoming>Flow_1j4zu55</bpmn:incoming>
       <bpmn:outgoing>Flow_0t3sx8t</bpmn:outgoing>
     </bpmn:task>
     <bpmn:sequenceFlow id="Flow_1j4zu55" sourceRef="Activity_1oehbyt" targetRef="Activity_1sqdwbf" />
-    <bpmn:task id="Activity_0upx97l" name="Reserve stock / test payment">
+    <bpmn:task id="Activity_0upx97l" name="Process sandbox payment">
       <bpmn:incoming>Flow_0t3sx8t</bpmn:incoming>
+      <bpmn:incoming>Flow_1k5iszr</bpmn:incoming>
       <bpmn:outgoing>Flow_1vpdv35</bpmn:outgoing>
     </bpmn:task>
     <bpmn:sequenceFlow id="Flow_0t3sx8t" sourceRef="Activity_1sqdwbf" targetRef="Activity_0upx97l" />
-    <bpmn:task id="Activity_15wbow5" name="Confirm orders and notify">
+    <bpmn:task id="Activity_15wbow5" name="Confirm orders, update stock and notify">
       <bpmn:incoming>Flow_1vpdv35</bpmn:incoming>
       <bpmn:outgoing>Flow_0i7s6v6</bpmn:outgoing>
     </bpmn:task>
@@ -136,7 +131,7 @@
       <bpmn:outgoing>Flow_0248hoi</bpmn:outgoing>
       <bpmn:errorEventDefinition id="ErrorEventDefinition_1c9hzli" />
     </bpmn:boundaryEvent>
-    <bpmn:sequenceFlow id="Flow_1k5iszr" name="Review again" sourceRef="Event_09ni016" targetRef="Gateway_0rl99vi" />
+    <bpmn:sequenceFlow id="Flow_1k5iszr" name="Retry payment" sourceRef="Event_09ni016" targetRef="Activity_0upx97l" />
     <bpmn:sequenceFlow id="Flow_0248hoi" name="Cancel" sourceRef="Event_0jclkyy" targetRef="Gateway_0xqf4k9" />
   </bpmn:process>
   <bpmn:process id="Process_0p6fli5" isExecutable="false">
@@ -144,7 +139,7 @@
       <bpmn:categoryValueRef>CategoryValue_0nae4p2</bpmn:categoryValueRef>
       <bpmn:outgoing>Flow_1hwp0ip</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="Activity_02xcmhd" name="Check stock and 48 hour lead time">
+    <bpmn:task id="Activity_02xcmhd" name="Review confirmed order and allocation">
       <bpmn:categoryValueRef>CategoryValue_0nae4p2</bpmn:categoryValueRef>
       <bpmn:incoming>Flow_1hwp0ip</bpmn:incoming>
       <bpmn:outgoing>Flow_0k16ni8</bpmn:outgoing>
@@ -295,9 +290,6 @@
           <dc:Bounds x="150" y="535" width="80" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0rl99vi_di" bpmnElement="Gateway_0rl99vi" isMarkerVisible="true">
-        <dc:Bounds x="455" y="485" width="50" height="50" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1oehbyt_di" bpmnElement="Activity_1oehbyt">
         <dc:Bounds x="580" y="470" width="100" height="80" />
         <bpmndi:BPMNLabel />
@@ -355,10 +347,6 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_042hen6_di" bpmnElement="Flow_042hen6">
         <di:waypoint x="380" y="510" />
-        <di:waypoint x="455" y="510" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_19k6tju_di" bpmnElement="Flow_19k6tju">
-        <di:waypoint x="505" y="510" />
         <di:waypoint x="580" y="510" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1j4zu55_di" bpmnElement="Flow_1j4zu55">
@@ -403,11 +391,12 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1k5iszr_di" bpmnElement="Flow_1k5iszr">
         <di:waypoint x="1030" y="568" />
-        <di:waypoint x="1030" y="760" />
-        <di:waypoint x="480" y="760" />
-        <di:waypoint x="480" y="535" />
+        <di:waypoint x="1030" y="588" />
+        <di:waypoint x="980" y="588" />
+        <di:waypoint x="980" y="510" />
+        <di:waypoint x="1000" y="510" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="722" y="742" width="67" height="14" />
+          <dc:Bounds x="964" y="593" width="72" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0248hoi_di" bpmnElement="Flow_0248hoi">
