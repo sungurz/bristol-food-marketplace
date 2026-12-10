@@ -1,6 +1,79 @@
 {
   "components": [
     {
+      "label": "Card details",
+      "type": "group",
+      "id": "Field_DemoCardDetails",
+      "path": "demoCardDetails",
+      "showOutline": true,
+      "layout": {
+        "row": "Row_DemoCardDetails",
+        "columns": null
+      },
+      "components": [
+        {
+          "label": "Name on card",
+          "description": "Use a fictional name, for example Alex Taylor.",
+          "type": "textfield",
+          "id": "Field_CardholderName",
+          "key": "cardholderName",
+          "layout": {
+            "row": "Row_CardholderName",
+            "columns": null
+          },
+          "validate": {
+            "required": true,
+            "pattern": "\\S"
+          }
+        },
+        {
+          "label": "Card number",
+          "description": "Demo only. Use 4111 1111 1111 1111.",
+          "type": "textfield",
+          "id": "Field_CardNumber",
+          "key": "cardNumber",
+          "layout": {
+            "row": "Row_CardNumber",
+            "columns": null
+          },
+          "validate": {
+            "required": true,
+            "pattern": "^4111(?: ?1111){3}$"
+          }
+        },
+        {
+          "label": "Expiry date",
+          "description": "Use MM/YY, for example 12/34.",
+          "type": "textfield",
+          "id": "Field_CardExpiryDate",
+          "key": "expiryDate",
+          "layout": {
+            "row": "Row_CardExpiryAndCode",
+            "columns": null
+          },
+          "validate": {
+            "required": true,
+            "pattern": "^(0[1-9]|1[0-2])/[0-9]{2}$"
+          }
+        },
+        {
+          "label": "Security code (CVV)",
+          "description": "Use a three-digit test code, for example 123.",
+          "type": "textfield",
+          "id": "Field_CardSecurityCode",
+          "key": "securityCode",
+          "layout": {
+            "row": "Row_CardExpiryAndCode",
+            "columns": null
+          },
+          "validate": {
+            "required": true,
+            "pattern": "^[0-9]{3}$"
+          }
+        }
+      ]
+    },
+    {
       "label": "Payment method",
       "values": [
         {
